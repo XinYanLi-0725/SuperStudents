@@ -43,6 +43,10 @@
       ]
     }
   ],
+  "daily": {
+    "2026-12-02": "新增分布式并行计算优化专题，完成导引、专题剖析和浏览器验证。",
+    "2026-12-04": "补充并行计算的关键概念，说明专题中各个公式的适用条件。"
+  },
   "evidence": {
     "0bcb03ac": {
       "date": "2026-12-02",
@@ -70,5 +74,5 @@
       "url": "https://github.com/intellistream/auto-research-report-website/commit/2537d516e6b65bb24733a563f9c41350f235463a"
     }
   },
-  "updatedAt": "2026-12-27T14:46:22.305Z"
+  "updatedAt": "2026-12-27T15:12:32.861Z"
 }

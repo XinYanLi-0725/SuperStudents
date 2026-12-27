@@ -54,6 +54,10 @@
       ]
     }
   ],
+  "daily": {
+    "2026-12-04": "以 BioCompose 为中心调整架构图，标注 Bio-vLLM 使用的 vLLM-HUST 能力。",
+    "2026-12-26": "更新 V29 架构图和矢量图下载，按模型整理性能对照并关联验收报告。"
+  },
   "evidence": {
     "f90c6669": {
       "date": "2026-12-26",
@@ -81,5 +85,5 @@
       "url": "https://github.com/vLLM-HUST/scientist-lightweight-vllm-pages/commit/02cab5896dfa8139adbbe9515a73dea09748054e"
     }
   },
-  "updatedAt": "2026-12-27T14:46:22.318Z"
+  "updatedAt": "2026-12-27T15:12:32.865Z"
 }

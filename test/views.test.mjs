@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {memberPage, overviewData, directory, resumes, dateRange} from '../site/views.mjs';
+import {memberPage, overviewData, overview, directory, resumes, dateRange, dayDetail} from '../site/views.mjs';
 import {emptyReport, currentReport} from '../site/calendar.mjs';
 
 const report = emptyReport('2026-12');
@@ -10,11 +10,16 @@ report.monthly=block;
 report.evidence={abc:{date:'2026-12-26',title:'<img src=x>',url:'https://github.com/org/repo/commit/'+'a'.repeat(40)}};
 const m={login:'Student',id:1,resume:null,report};
 const day='2026-12-27';
-test('the overview labels the selected period and clips a cross-month week',()=>{
-  assert.equal(dateRange(day,'week'),'2026年12月21日 – 12月27日');
-  assert.equal(dateRange(day,'month'),'2026年12月1日 – 12月27日');
-  assert.equal(dateRange('2026-12-31','week'),'2026年12月28日 – 12月31日');
-  assert.equal(dateRange('2027-01-01','month'),'2027年1月1日');
+test('the overview shows only the current week and clips a cross-month week',()=>{
+  assert.equal(dateRange(day),'2026年12月21日 – 12月27日');
+  assert.equal(dateRange('2026-12-31'),'2026年12月28日 – 12月31日');
+  assert.equal(dateRange('2027-01-01'),'2027年1月1日 – 1月3日');
+  const member={...m,report:{...report,monthly:{...block,summary:'仅在月报中显示'}}};
+  const html=overview([member],day)+directory([member],day,{mode:'month'}).html;
+  assert.doesNotMatch(html,/本月工作|本月提交|仅在月报中显示|data-mode|次提交/);
+  assert.ok(html.includes(block.summary));
+  assert.equal(directory([member],day,{query:'仅在月报中显示'}).count,0);
+  assert.equal((html.match(/class="tick/g)||[]).length,31);
 });
 test('current week precedes month, followed by collapsed previous weeks, newest first',()=>{
   const html=memberPage(m,day);
@@ -25,22 +30,24 @@ test('current week precedes month, followed by collapsed previous weeks, newest 
   assert.ok(!html.includes('<img src=x>'));
   assert.ok(html.includes('&lt;img src=x&gt;'));
 });
-test('switching to Monday removes last week from active counts, while keeping it in the archive',()=>{
-  assert.equal(overviewData([m],day)[0].commits.length,1);
+test('Monday clears the weekly sentence but retains day details and copyable prior reports',()=>{
+  assert.ok(overviewData([m],day)[0].block);
   const monday='2026-12-28';
   const [row]=overviewData([m],monday);
   assert.ok(!row.block);
-  assert.equal(row.commits.length,0);
-  assert.equal(row.previous.start,'2026-12-21');
-  assert.equal(overviewData([m],monday,true)[0].commits.length,1);
+  assert.ok(!directory([m],monday).html.includes(block.summary));
+  assert.ok(directory([m],monday).html.includes('data-date="2026-12-26"'));
+  assert.ok(dayDetail(m,monday,'2026-12-26').includes(report.evidence.abc.url));
+  assert.ok(memberPage(m,monday).includes('data-report="2026-12-21"'));
   const jan='2027-01-01';
   const clean={...m,report:currentReport(report,jan)};
   assert.ok(!memberPage(clean,jan).includes(block.summary));
-  assert.equal(overviewData([clean],jan,true)[0].commits.length,0);
+  assert.equal(dayDetail(clean,jan,'2026-12-26'),'');
+  assert.ok(!directory([clean],jan).html.includes('data-date='));
 });
 test('search and status filters are scoped to the selected period',()=>{
   const waiting={...m,login:'Other',report:emptyReport('2026-12')};
-  const find=(query,filter='all')=>directory([m,waiting],day,{mode:'week',query,filter}).count;
+  const find=(query,filter='all')=>directory([m,waiting],day,{query,filter}).count;
   assert.equal(find('@STUDENT'),1);
   assert.equal(find('核对'),1);
   assert.equal(find('org/repo'),1);

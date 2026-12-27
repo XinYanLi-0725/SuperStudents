@@ -1,5 +1,5 @@
 # SuperStudents
 
-开始会话时读取根目录 [AGENT.md](AGENT.md)，按其中的身份识别和记录规则工作。进入成员的工作记录流程时自动使用 [student-report](.agents/skills/student-report/SKILL.md)。
+开始会话时先读 [AGENT.md](AGENT.md)，遵守其中的身份识别、私有贡献分析和逐次授权规则。每次推送、创建 PR 前都要向本人展示本次范围，取得明确同意。成员记录使用 [student-report](.agents/skills/student-report/SKILL.md)。
 
-维护网站时，源文件在 `site/`，数据在 `data/<GitHub 登录名>/`。不要直接修改生成目录 `dist/`。改动后运行 `node --test`、`node scripts/check.mjs` 和 `node scripts/build.mjs`。
+维护站点时修改 `site/` 和 `data/<GitHub 登录名>/` 下的源文件，不直接编辑生成目录 `dist/`。交付前运行 `node --test`、`node scripts/check.mjs`、`node scripts/build.mjs`。本地预览用 `node scripts/serve.mjs`。

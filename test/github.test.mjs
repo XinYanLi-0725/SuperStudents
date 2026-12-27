@@ -72,3 +72,57 @@ test('résumé uses pushed_at, preserves a last-known date through failure and r
   assert.deepEqual(hidden,temp);
   assert.equal(await updateResume(null,async()=>assert.fail('No request without a résumé')),null);
 });
+
+test('authenticated personal analysis keeps private messages local and covers feature branches',async()=>{
+  const title='internal-only original title';
+  const privateCommit={...commit('7',day),repository:{private:true,full_name:'org/internal'}};
+  privateCommit.commit.message=title+'\nraw body';
+  const privatePR={...pr,title,html_url:'https://github.com/org/internal/pull/17'};
+  const requested=[];
+  const output=await collect('Student',day, async (path,{authenticated})=>{
+    const q=decodeURIComponent(path);
+    requested.push(q);
+    if (q.includes('is:public')) {
+      assert.equal(authenticated,false);
+      return results();
+    }
+    assert.equal(authenticated,true);
+    if (q.includes('/search/commits')) return results(privateCommit,{...commit('8',day,'other'),repository:privateCommit.repository});
+    if (q.includes('/search/issues')) return results(privatePR);
+    if (q.includes('/pulls/17/commits')) return [privateCommit,commit('9',day)];
+    assert.fail('unexpected endpoint');
+  },{},'student');
+  assert.equal(output.includePrivate,true);
+  assert.equal(requested.filter(q=>q.includes('is:private author:Student')).length,2);
+  assert.equal(Object.keys(output.sources).length,3);
+  for (const source of Object.values(output.sources)) {
+    assert.ok(source.private);
+    assert.equal(source.title,'私有仓库记录');
+    assert.ok(source.url.startsWith('https://github.com/org/internal/'));
+  }
+  assert.ok(!JSON.stringify(output.sources).includes(title));
+  assert.equal(output.privateTitles['77777777'],title);
+  assert.equal(output.privateTitles['private-pr-17'],title);
+  assert.ok(!JSON.stringify(output).includes('raw body'));
+});
+test('local login overrides never authorize private access for a different member', async()=>{
+  for(const account of ['','AnotherUser']){
+    const output=await collect('Student',day,async (path,options)=>{
+      assert.ok(decodeURIComponent(path).includes('is:public'));
+      assert.equal(options.authenticated,false);
+      return results();
+    },{},account);
+    assert.ok(!output.includePrivate);
+    assert.equal(Object.keys(output.privateTitles).length,0);
+  }
+});
+test('a failed private request preserves public contributions and emits a scoped warning', async()=>{
+  const output=await collect('Student',day,async (path,options)=>{
+    if(options.authenticated)throw new Error('sensitive repo name');
+    if(path.includes('/commits'))return results(commit('a',day));
+    return results();
+  },{},'Student');
+  assert.equal(Object.keys(output.sources).length,1);
+  assert.match(output.warnings.join(''),/私有贡献查询不完整/);
+  assert.doesNotMatch(JSON.stringify(output),/sensitive repo name/);
+});
