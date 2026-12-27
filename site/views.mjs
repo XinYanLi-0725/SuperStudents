@@ -303,33 +303,37 @@ export function guide(team, requested) {
   const login = team.find(m=>m.login === requested)?.login || '<GitHub登录名>';
   return `<div class="reading guide">
     <div class="page-title"><h1>使用指南</h1><p>从这周解决的一个问题开始，和 Agent 一起整理周报、月报和简历里的项目经历。</p></div>
-    <section class="panel">
+    <section class="panel" id="setup">
       <h2>${icon('SquareTerminal',21)}首次使用</h2>
-      <p>在安装了 Git 和 Node.js 24 的电脑上克隆仓库，用支持 AGENTS.md 的 AI 打开项目目录。</p>
-      ${snippet('git clone '+repo+'.git\ncd SuperStudents\nnode scripts/report.mjs whoami')}
-      <p>把下面的用户名换成你的 GitHub 登录名，方便 Agent 和每周提醒在本地认出你。设置只对当前仓库生效。</p>
-      ${snippet('git config --local superstudents.login '+ login)}
+      <p>在安装了 Git 和 Node.js 24 的电脑上克隆仓库，用 Agent 打开项目目录。已经拉取过仓库可以跳过这一步。</p>
+      ${snippet('git clone '+repo+'.git\ncd SuperStudents')}
+      <p>先选你自己的 GitHub 账号，再决定要不要接收周报和简历提醒。还没有个人简历仓库可以跳过。把这句话发给 Agent 就能开始。</p>
+      ${snippet('请用 $student-setup 帮我完成首次配置，核对我的账号和提醒偏好。只在本机保存。')}
+      <details><summary>自己在终端配置</summary>
+        <p>运行下方命令，按提示选择。再次运行可以修改。设置只在当前仓库生效，不会改变 Git 作者、写报告或发布个人资料。</p>
+        ${snippet('node scripts/setup.mjs')}
+        ${snippet('node scripts/setup.mjs --status')}
+      </details>
     </section>
     <section class="panel" id="reminders">
       <h2>${icon('CalendarCheck',21)}周报和简历提醒</h2>
       <p>每周第一次在 SuperStudents 开始、恢复会话或继续发消息时，Codex 会在本地检查上周一到周日的记录。写过的周报和已有完整草稿会跳过。跨月时只提醒缺少的那几天。</p>
       <p>请先在上方设置本人的 GitHub 登录名。在 Codex 中信任这个项目，核对并允许仓库的两个 Hook。可以在 Codex CLI 输入 <code>/hooks</code> 查看。只打开其他项目不会触发提醒。</p>
       ${snippet('请用 $student-report 帮我整理上周的工作，保留我写过的内容。')}
-      <p>简历每月最多提醒一次。第一次可以从已有记录起草，有了草稿或关联了简历，就在上月有成果或简历超过半年未更新时提醒回顾。周报写完也能收到简历提醒。</p>
+      <p>简历每月最多提醒一次。周报写完也能收到简历提醒。是否要把成果写进简历，由你决定。</p>
       <p>每份仓库副本单独记录提醒状态。提醒只检查本地文件，不会自动查询 GitHub、上传简历或提交报告。</p>
       <details><summary>检查或关闭提醒</summary>
         <p>在仓库里运行下面的命令查看缺少的日期，不会消耗本周提醒。</p>
         ${snippet('node scripts/reminder.mjs')}
-        <p>只关简历提醒用第一条，关闭全部提醒用第二条。恢复时把 false 换成 true。</p>
-        ${snippet('git config --local superstudents.resumeReminders false')}
-        ${snippet('git config --local superstudents.reminders false')}
+        <p>重新进入配置，可以分别开关两项提醒。</p>
+        ${snippet('node scripts/setup.mjs')}
       </details>
     </section>
     <section class="panel">
       <h2>${icon('NotebookPen',21)}更新工作记录</h2>
       <p>AI 会核对本人的公开和已授权私有贡献，整理每日记录、周报与月报。用本人账号登录 GitHub CLI 或在本机设置 GH_TOKEN，才能自动查询有权访问的私有仓库。也可以直接告诉 AI 要补充哪些工作。</p>
       <p>没有提交也能记。读过一篇论文、复现实验，或在讨论中推翻了一个假设，都可以告诉 Agent 具体日期、做法和结论。它会把你选中的文字写进日历、周报和月报。</p>
-      ${snippet('请用 $student-report 整理我的周报和月报，附上对应的提交链接，再帮我提炼值得写进简历的项目经历。')}
+      ${snippet('请用 $student-report 整理我的周报和月报，询问我还有哪些非代码工作，附上对应链接，再一起核对隐私。')}
       <p>发布前，在本地对照原文和拟公开的摘要。核对内部名称、数字和联系方式。私有链接仍需权限才能打开，网址会公开组织名、仓库名和提交标识。你可以逐条保留链接、只留概括、改写或不公开。每次推送和创建 PR 都需要你明确同意，后续追加也要重新确认。</p>
       <p>首页的月历每周一行，从周一排到周日。点绿色日期看当天记录，点姓名看周报和月报，姓名下方是同学的 GitHub 主页。复制报告时，折叠的链接也会一起复制。</p>
       ${external(repo+'/blob/main/AGENT.md','查看 AI 记录规则 '+icon('ArrowUpRight',15),'text-link')}
@@ -341,12 +345,15 @@ export function guide(team, requested) {
       ${external(repo+'/tree/main/archive','打开工作归档 '+icon('ArrowUpRight',15),'text-link')}
     </section>
     <section class="panel" id="resume">
-      <h2>${icon('FileUser',21)}把成果写进简历</h2>
-      <p>保存报告后，Agent 可以从你做过的项目整理出第一份文字稿。用${external('https://github.com/intellistream/ResumeTemplate','课题组简历模板 '+icon('ArrowUpRight',14),'text-link')}排成一页中文 PDF。原始笔记和私有链接不会带入，已有简历会保留，新增成果由你决定怎么写。</p>
-      ${snippet('请用 $student-resume 根据我已记录的工作生成一份本地简历初稿，给我看 PDF 和可以继续编辑的源码。')}
-      <p>初稿只在本地保存。要在个人页展示简历，请先确认自己的公开简历和仓库，再让 Agent 关联它们。不要填写公共模板地址。省略网址时默认打开仓库首页。</p>
-      ${snippet('node scripts/refresh.mjs resume '+login+' owner/repo https://example.org/cv')}
-      <p>命令会核实公开仓库并写入个人资料。提交该文件后，网站每天核对仓库上次推送时间。超过六个自然月会标红，未关联的简历保留“待关联”。</p>
+      <h2>${icon('FileUser',21)}配置和关联自己的简历</h2>
+      <p>在${external('https://github.com/intellistream/ResumeTemplate','课题组简历模板 '+icon('ArrowUpRight',14),'text-link')}里，可以自己填写一份独立的空白副本。打开模板仓库后，把下面这句话发给 Agent。</p>
+      ${snippet('请用 $resume-setup 帮我完成首次配置，只准备我的本地空白副本。')}
+      <p>首次配置和保存周月报都不会替你写简历。想从周月报挑选项目经历时，可以回到 SuperStudents 使用 <code>$student-resume</code>。</p>
+      <details><summary>把已公开的个人简历关联到团队页</summary>
+        <p>先在 SuperStudents 的首次配置中填写自己的公开仓库和简历网址，不能填写公共模板。确认登录名属于本人后，在本机核实并更新个人资料。</p>
+        ${snippet('node scripts/refresh.mjs resume '+login+' --configured')}
+        <p>核对改动并明确同意提交后，网站才会更新。关联后每天核对仓库上次推送时间。超过六个自然月会标红，未关联的简历保留“待关联”。</p>
+      </details>
     </section>
   </div>`;
 }

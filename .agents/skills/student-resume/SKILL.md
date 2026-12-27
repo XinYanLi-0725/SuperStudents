@@ -1,11 +1,11 @@
 ---
 name: student-resume
-description: 从 SuperStudents 本人的已保存周报、月报、非代码成果和归档生成第一份本地简历，或对照已有简历提炼增量修改，按需交给 IntelliStream ResumeTemplate 生成一页中文 PDF。适用于简历提醒、月末回顾和初稿整理。只查提醒、看网页、维护项目时不采集资料。
+description: 仅在本人明确请求起草或更新简历时，从本人已保存的工作记录提炼项目经历，按需协助本人排版。首次配置、简历提醒、单独整理周报月报、浏览和维护站点时不触发。
 ---
 
 # 让一段工作变成一段项目经历
 
-先读 [AGENT.md](../../../AGENT.md)。提醒只给本人看。本人要做简历、整理月报或明确要把成果写进简历时，再开始。
+先读 [AGENT.md](../../../AGENT.md)。只在本人主动要求整理或更新简历时开始。首次配置、收到提醒、单独整理周报和月报均不代表要做简历。
 
 1. 从仓库根目录运行 `node scripts/report.mjs whoami`，核对本人和目标文件。未匹配时询问 GitHub 登录名。维护模板时不处理其他同学的个人材料。
 2. 运行 `node scripts/resume.mjs LOGIN`，LOGIN 为已核实的账号。脚本只读取本人的已保存报告、归档和补记。新手先看 `.local/LOGIN.resume.md`，已有草稿保留本人修改。每一版不同的候选材料保存在 `.local/resumes/LOGIN/`，使用命令返回的 JSON 路径。
@@ -16,9 +16,9 @@ description: 从 SuperStudents 本人的已保存周报、月报、非代码成�
 
 ## 排成一页简历
 
-首次制作默认提供本地 PDF 和源码。优先用本人指定的 [ResumeTemplate](https://github.com/intellistream/ResumeTemplate) 副本，未提供时可在本仓库忽略的 `.local/ResumeTemplate` 克隆公共模板。离线时使用已有副本或交付文字版。不要把模板仓库当作个人仓库。
+本人明确想排版时，使用本人指定的 [ResumeTemplate](https://github.com/intellistream/ResumeTemplate) 副本。还没配置时按其 `AGENT.md` 和 `resume-setup` 引导本人准备独立工作目录。离线时使用已有副本或交付文字版。不要把模板仓库当作个人仓库。
 
-先检查模板的 `AGENT.md` 与 `.agents/skills/resume-from-reports/SKILL.md`，按该技能在本地另存筛选过的材料。核对登录名、项目日期和链接。进入模板根目录运行 `python agent/draft.py 材料路径 --login LOGIN --pdf`。检查 PDF 是否为一页 A4，确认没有模板作者的照片、联系方式或其他人的经历。给本人看 PDF、源码和待核对的问题。未确认前不把任何简历、笔记或原文发到外部服务。
+核对登录名、项目日期和链接。本人选择具体条目并确认目标后，才在个人副本按模板编辑说明排版。检查 PDF 是否为一页 A4，确认没有模板作者的照片、联系方式或其他人的经历。给本人看 PDF、源码和待核对的问题。未确认前不把任何简历、笔记或原文发到外部服务。
 
 ## 发布边界
 

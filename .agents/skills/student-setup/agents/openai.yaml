@@ -1,0 +1,4 @@
+interface:
+  display_name: "初次配置 SuperStudents"
+  short_description: "首次打开时选择团队身份、周报与简历提醒，按需在本地关联个人简历地址"
+  default_prompt: "请用 $student-setup 引导我完成首次配置。先核对身份和提醒，只在本地保存。"

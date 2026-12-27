@@ -190,7 +190,7 @@ async function main() {
     const reviewed=option('reviewed');
     const changed = period ? saveSupplement(login,files,day,period.start,reviewed) : save(login,new Date(),files,reviewed);
     console.log(login, changed ? '已保存到 ' + files.report : '没有内容变化');
-    if (changed) {
+    if (changed && args.includes('--draft-resume')) {
       try { showResume(login); }
       catch { console.warn('报告已保存，简历素材生成失败，请单独运行 node scripts/resume.mjs '+login+' 排查。'); }
     }
