@@ -12,7 +12,7 @@ description: 在 SuperStudents 中识别本人，整理公开和已授权私有�
 3. 对公开和私有仓库都分析实际变化，选择与团队有关的工作。用 `privateTitles` 在本地理解私有任务，必要时在已授权范围内核对提交或 PR。私有贡献同样进入每日记录、周报和月报，附完整 commit 或 PR 链接。只复制 `sources` 中对应的规范条目到 `evidence`。私有链接保留 `"private": true`，标题固定为“私有仓库记录”，原始标题、代码和敏感信息不得进入公开文件。链接本身也会公开仓库名，提交前请本人确认。
 4. 先按下方的“没有提交记录的工作”问一次本人，再编辑 `.local/LOGIN.draft.json`。按具体成果合并同类工作，保留当月已有周报和本人补充，明确区分在做、已验证和已合并。按北京时间把提交归到作者日期，PR 归到发起日期。跨月从 1 日重新计算。无证据时不补写进展。
 5. 按“发布前隐私核对”检查本次完整草稿，再运行 `node scripts/report.mjs save LOGIN`、`node scripts/check.mjs --base HEAD` 和 `node scripts/report.mjs review LOGIN`。检查 `git diff -- data/LOGIN/report.json` 和 `git status --short -uall -- archive/`，有冲突时先合并有效修改。告诉本人本次覆盖的日期、拟公开的摘要、私有链接及待核实内容。公开的报告及链接会长期归档。
-6. 有月报时，调用 [student-resume](../student-resume/SKILL.md) 提炼简历初稿或修改建议。保存报告后已自动生成本地文字材料。若本人只要报告或暂时不希望制作简历，尊重选择并跳过排版。
+6. 保存周月报默认不写简历。只有本人主动要求时，才调用 [student-resume](../student-resume/SKILL.md) 或在 `save` 时显式加 `--draft-resume` 生成本人本地文字稿。提醒本身不表示同意制作或发布个人简历。
 7. **每次推送、每次开 PR 都须先经本人明确同意。** 展示此次差异、目标分支和操作范围。一次授权仅限列明的操作。追加提交、改动文件或目标、重试推送、下一次 PR 都要重新询问。未获同意只保留本地结果。
 
 ## 没有提交记录的工作

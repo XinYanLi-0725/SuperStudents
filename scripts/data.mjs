@@ -40,7 +40,10 @@ export function validateProfile(p, login) {
   object(p, ['login', 'id', 'resume'], login);
   check(p.login === login && loginRE.test(login), 'GitHub 用户名与目录名不一致');
   check(Number.isSafeInteger(p.id) && p.id > 0, 'GitHub 数字 ID 无效');
-  const r = p.resume;
+  validateResume(p.resume);
+}
+
+export function validateResume(r) {
   if (r === null) return;
   object(r, ['repo', 'url', 'pushedAt', 'unavailable'], 'resume');
   check(typeof r.repo === 'string' && repoRE.test(r.repo), '简历仓库格式应为 owner/repo');

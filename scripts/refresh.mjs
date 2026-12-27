@@ -3,6 +3,7 @@ import {file, read, team, write, validateProfile} from './data.mjs';
 import {today, monthOf, currentReport} from '../site/calendar.mjs';
 import {github} from './github.mjs';
 import {archiveReport} from './archive.mjs';
+import {setupStatus} from './setup.mjs';
 
 export async function updateResume(resume, request = github) {
   if (!resume) return null;
@@ -43,8 +44,14 @@ export async function refresh(day = today()) {
 }
 
 async function main() {
-  const [, , command, login, repo, link] = process.argv;
+  const [command,login,repository,address]=process.argv.slice(2);
+  let repo=repository,link=address;
   if (!command) return refresh();
+  if (command==='resume' && repo==='--configured') {
+    const local=setupStatus();
+    if (!local.personal || login!==local.login) throw new Error('请先为本人配置个人简历仓库。');
+    ({repo,url:link}=local.personal);
+  }
   if (command !== 'resume' || !repo || !team().some(m => m.login === login)) {
     throw new Error('使用 node scripts/refresh.mjs resume <登录名> <owner/repo> [简历网址]');
   }

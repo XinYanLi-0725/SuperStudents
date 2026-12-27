@@ -52,7 +52,15 @@ export function claimReminder(login, day=today(), root=file()) {
   return dates+' 的周报还没整理。可以说「用 $student-report 帮我整理上周的工作」。实验、读论文和讨论得出的结论也值得记下来。';
 }
 
-export function resumeStatus(login, day=today(), root=file()) {
+export function setupHint(root=file(),config=gitSetting,members=roster()) {
+  if (/^(?:false|off|no|0)$/i.test(config('superstudents.reminders',true))) return;
+  const configured=config('superstudents.login',true);
+  if (configured && identify(configured,members)) return;
+  if (!claim(join(root,'.local','setup-shown'),today())) return;
+  return '第一次使用 SuperStudents？说「用 $student-setup 帮我配置」，或在项目根目录运行 node scripts/setup.mjs。只在本机设置身份和提醒，访客可以跳过。';
+}
+
+export function resumeStatus(login, day=today(), root=file(), config=gitSetting) {
   if (!loginRE.test(login)) throw new Error('无效的提醒对象');
   const profile=read(join(root,'data',login,'profile.json'));
   const previous=previousMonth(day);
@@ -60,7 +68,8 @@ export function resumeStatus(login, day=today(), root=file()) {
   const current=read(join(root,'data',login,'report.json'));
   const past=existsSync(last)?read(last):current.month===previous?current:null;
   const hasDraft=existsSync(join(root,'.local',login+'.resume.md'));
-  const linked=Boolean(profile.resume);
+  const localRepo=config('superstudents.resumeRepo',true) || '';
+  const linked=Boolean(profile.resume) || localRepo.toLowerCase().startsWith(login.toLowerCase()+'/');
   const overdue=resumeState(profile.resume,day)==='overdue';
   const notified=existsSync(join(root,'.local','resume-reminders',login,monthOf(day)));
   const action=!linked && !hasDraft ? 'start' : overdue ? 'overdue' : past?.monthly ? 'review' : null;
@@ -69,7 +78,7 @@ export function resumeStatus(login, day=today(), root=file()) {
 
 export function claimResumeReminder(login,day=today(),root=file(),config=gitSetting) {
   if (!login || /^(?:false|off|no|0)$/i.test(config('superstudents.resumeReminders',true))) return;
-  const {action,notified}=resumeStatus(login,day,root);
+  const {action,notified}=resumeStatus(login,day,root,config);
   if (!action || notified || !claim(join(root,'.local','resume-reminders',login,monthOf(day)),day)) return;
   if (action==='start') return '想把做过的事写进第一份简历吗？可以说「用 $student-resume 从我的周报和月报生成本地初稿」。没有记录时，先聊一个你做过的项目。';
   const reason=action==='overdue'?'你的简历仓库超过半年没有更新了。':'上个月的工作已经可以回顾了。';
@@ -80,8 +89,11 @@ export function notify() {
   // Discard hook input without decoding, saving or passing it to a model.
   if (!process.stdin.isTTY) process.stdin.resume();
   try {
-    const login=localMember();
-    const message=[claimReminder,claimResumeReminder].map(check=>{
+    const intro=setupHint();
+    const login=gitSetting('superstudents.login',true) && localMember();
+    const checks=/^(?:false|off|no|0)$/i.test(gitSetting('superstudents.weeklyReminders',true)) ?
+      [claimResumeReminder] : [claimReminder,claimResumeReminder];
+    const message=intro || checks.map(check=>{
       try { return check(login); } catch { return ''; }
     }).filter(Boolean).join('\n');
     if (message) console.log(JSON.stringify({systemMessage:message}));

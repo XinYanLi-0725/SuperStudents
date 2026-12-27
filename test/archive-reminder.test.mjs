@@ -166,7 +166,7 @@ test('local notes and private review bind to the draft, and only reviewed text r
   assert.throws(()=>cli('save'),/逐项核对/);
   cli('omit','--ref=ref');
   assert.throws(()=>cli('save',first.match(/--reviewed=\w+/)[0]),/逐项核对/);
-  cli('save',cli('privacy').match(/--reviewed=\w+/)[0]);
+  cli('save',cli('privacy').match(/--reviewed=\w+/)[0],'--draft-resume');
   run('scripts/build.mjs');
   for (const path of [report,local('resume.md'),join(root,'dist','static','data.mjs')]) {
     const text=readFileSync(path,'utf8');
@@ -174,6 +174,17 @@ test('local notes and private review bind to the draft, and only reviewed text r
     assert.doesNotMatch(text,/仅供回想|仅供核对|team\/demo/);
   }
   assert.equal(git('ls-files','--others','--exclude-standard','.local'),'');
+});
+
+test('saving a report normally leaves the student in control of when to start a résumé',t=>{
+  const {root,run}=checkout(t);
+  run('scripts/report.mjs','draft',login,'--offline');
+  write(join(root,'.local',login+'.draft.json'),sample('2027-01-01'));
+  run('scripts/report.mjs','save',login);
+  assert.equal(existsSync(join(root,'.local',login+'.resume.md')),false);
+  assert.equal(existsSync(join(root,'.local','resumes')),false);
+  run('scripts/resume.mjs',login);
+  assert.equal(existsSync(join(root,'.local',login+'.resume.md')),true);
 });
 
 test('archives preserve evidence and escape untrusted prose without including private candidate titles',t=>{
