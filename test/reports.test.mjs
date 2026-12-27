@@ -96,3 +96,18 @@ test('on rollover, only a current-month draft may replace the old file',t=>{
   assert.equal(save('member',new Date('2026-12-31T16:00:05Z'),p),true);
   assert.deepEqual(read(p.report),emptyReport('2027-01'));
 });
+
+test('save rejects stripping the private label from a known restricted URL', t=>{
+  const p=workspace(t,emptyReport('2026-12'));
+  p.sources=p.draft+'.sources';
+  draft('member',day,p);
+  const report=sample();
+  const restricted={...report.evidence.r1,private:true,title:'私有仓库记录'};
+  write(p.sources,{sources:{r1:restricted},privateTitles:{r1:'local title'}});
+  write(p.draft,report);
+  assert.throws(()=>save('member',time,p),/私有链接标识/);
+  report.evidence.r1=restricted;
+  write(p.draft,report);
+  assert.equal(save('member',time,p),true);
+  assert.ok(!JSON.stringify(read(p.report)).includes('local title'));
+});

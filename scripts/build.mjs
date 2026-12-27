@@ -16,13 +16,14 @@ function html(route, title, members, version) {
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://avatars.githubusercontent.com; base-uri 'none'; object-src 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <title>${title} · SuperStudents</title>
-  <meta name="description" content="IntelliStream 团队的本周工作、当月进展、GitHub 提交和简历状态。">
+  <meta name="description" content="IntelliStream 团队成员的本周工作、每日记录和个人简历。">
   <link rel="icon" href="${base}static/mark.svg${version}" type="image/svg+xml">
   <script src="${base}static/theme.js${version}"></script>
   <link rel="stylesheet" href="${base}static/style.css${version}">
   <link rel="modulepreload" href="${base}static/data.mjs${version}">
   <link rel="modulepreload" href="${base}static/calendar.mjs${version}">
   <link rel="modulepreload" href="${base}static/views.mjs${version}">
+  <link rel="modulepreload" href="${base}static/report.mjs${version}">
   <script type="module" src="${base}static/app.mjs${version}"></script>
 </head>
 <body data-route="${route}" data-base="${base}">

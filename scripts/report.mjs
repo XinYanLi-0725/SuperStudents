@@ -5,7 +5,7 @@ import {isDeepStrictEqual} from 'node:util';
 import {pathToFileURL} from 'node:url';
 import {today, monthOf, weekOf, currentReport} from '../site/calendar.mjs';
 import {file, read, write, roster, validateReport} from './data.mjs';
-import {collect, ghUser} from './github.mjs';
+import {authenticatedLogin, collect, ghUser} from './github.mjs';
 
 function gitSetting(key, local = false) {
   try {
@@ -63,6 +63,15 @@ export function save(login, instant = new Date(), files = paths(login)) {
   const changed = !isDeepStrictEqual(previous, next);
   if (changed && next.monthly) next.updatedAt = instant.toISOString();
   validateReport(next, day);
+  if (files.sources && existsSync(files.sources)) {
+    const candidates = read(files.sources);
+    const restricted = new Set(Object.values(candidates.sources).filter(s=>s.private).map(s=>s.url.toLowerCase()));
+    for (const source of Object.values(next.evidence)) {
+      if (!source.private && restricted.has(source.url.toLowerCase())) {
+        throw new Error('请保留私有链接标识和统一标题，确认公开范围后再提交');
+      }
+    }
+  }
   if (changed) write(files.report, next);
   unlinkSync(files.draft);
   unlinkSync(files.base);
@@ -71,7 +80,7 @@ export function save(login, instant = new Date(), files = paths(login)) {
 
 async function main() {
   const [, , command = 'whoami', ...args] = process.argv;
-  const supplied = args.find(arg => arg !== '--offline');
+  const supplied = args.find(arg => !arg.startsWith('--'));
   const login = identify(supplied);
   if (!login) {
     if (command === 'whoami') {
@@ -88,15 +97,34 @@ async function main() {
     console.log(login, day, weekOf(day), '草稿', path);
     if (existsSync(files.sources)) unlinkSync(files.sources);
     if (!args.includes('--offline')) {
-      const data = await collect(login, day, undefined, read(path).evidence);
+      const publicOnly=args.includes('--public-only');
+      const account=publicOnly ? '' : await authenticatedLogin();
+      const data = await collect(login, day, undefined, read(path).evidence, account);
       write(files.sources, data);
-      console.log('可选公开证据', files.sources, '尚未引用', data.unrecorded.length, '条', data.weeks);
+      console.log('本地候选材料', files.sources, '尚未引用', data.unrecorded.length, '条');
+      if (data.includePrivate) console.log('已尝试查询本人的私有贡献，仅保存在本地，公开链接前须逐次确认。');
+      else if (!publicOnly) console.warn('未匹配本人的 GitHub 登录，本次只查询公开贡献。请本人检查 gh 或 GH_TOKEN。');
       for (const note of data.warnings) console.warn(note);
     }
   } else if (command === 'save') {
     console.log(login, save(login) ? '已保存到 ' + files.report : '没有内容变化');
+  } else if (command === 'review') {
+    const report=read(files.report);
+    validateReport(report,day);
+    console.log('本地核对 · 待公开的报告内容和链接');
+    console.log(login,report.month,report.monthly?.summary || '无月报');
+    for (const item of report.monthly?.items || []) console.log('-',item.text);
+    for (const block of report.weeks) {
+      console.log(block.start,block.summary);
+      for (const item of block.items) console.log('-',item.text);
+    }
+    for (const [date,text] of Object.entries(report.daily || {})) console.log(date,text);
+    for (const entry of Object.values(report.evidence)) {
+      console.log(entry.private?'[私有链接]':'[链接]',entry.date,entry.url);
+    }
+    console.log('每次推送和创建 PR 前，都要请本人明确同意本次具体内容。');
   } else {
-    throw new Error('用法 node scripts/report.mjs whoami | draft [登录名] [--offline] | save [登录名]');
+    throw new Error('用法 node scripts/report.mjs whoami | draft [登录名] [--offline|--public-only] | save [登录名] | review [登录名]');
   }
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

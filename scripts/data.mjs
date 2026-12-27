@@ -51,7 +51,7 @@ export function validateProfile(p, login) {
 }
 
 export function validateReport(report, day = today()) {
-  object(report, ['month', 'updatedAt', 'monthly', 'weeks', 'evidence'], 'report');
+  object(report, ['month', 'updatedAt', 'monthly', 'weeks', 'evidence', 'daily'], 'report');
   const {month, weeks, monthly, evidence} = report;
   check(typeof month === 'string' && isDay(month + '-01') && month <= monthOf(day), '月份无效或在未来');
   if (own(report, 'updatedAt')) {
@@ -59,11 +59,22 @@ export function validateReport(report, day = today()) {
       today(report.updatedAt) <= day, 'updatedAt 必须在报告月内且不晚于今天');
   }
   check(Array.isArray(weeks) && weeks.length <= 6, 'weeks 必须是当月周报数组');
+  if (own(report,'daily')) {
+    const notes = report.daily;
+    check(notes && typeof notes === 'object' && !Array.isArray(notes), 'daily 必须按日期记录');
+    for (const [date, note] of Object.entries(notes)) {
+      check(isDay(date) && monthOf(date)===month && date<=day, date+' 不属于当月至今');
+      line(note,180,date+' 当天工作');
+    }
+  }
   check(evidence && !Array.isArray(evidence) && typeof evidence === 'object', 'evidence 必须是对象');
   const seenURLs = new Set();
   for (const [key, item] of Object.entries(evidence)) {
     check(/^[A-Za-z0-9][\w-]{0,63}$/.test(key), '证据编号无效');
-    object(item, ['url', 'date', 'title'], key);
+    object(item, ['url', 'date', 'title', 'private'], key);
+    if (own(item,'private')) {
+      check(item.private===true && item.title==='私有仓库记录', key+' 私有链接使用统一标题，不发布原始标题');
+    }
     line(item.title, 240, key + ' 标题');
     check(isDay(item.date) && monthOf(item.date) === month && item.date <= day, key + ' 日期不属于当月至今');
     const match = typeof item.url === 'string' && sourceRE.exec(item.url);
