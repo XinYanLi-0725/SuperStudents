@@ -1,0 +1,85 @@
+{
+  "month": "2026-12",
+  "monthly": {
+    "summary": "更新 Bio-vLLM 架构图，按模型整理 Scientist-vLLM 性能和验收结果。",
+    "items": [
+      {
+        "text": "围绕 BioCompose 重画架构关系，标出 Bio-vLLM 使用的 vLLM-HUST 能力，提供 V29 分区浏览和矢量下载。",
+        "refs": [
+          "100d9a1c",
+          "02cab589",
+          "2b19c154"
+        ]
+      },
+      {
+        "text": "把任务覆盖、性能对照和版本验收结果按模型归类，从提交时间线可直接查看基准测试和报告。",
+        "refs": [
+          "0afb23ac",
+          "f90c6669"
+        ]
+      }
+    ]
+  },
+  "weeks": [
+    {
+      "start": "2026-12-21",
+      "summary": "按模型整理性能对照，更新 Bio-vLLM V29 架构图。",
+      "items": [
+        {
+          "text": "把 Scientist-vLLM 的性能对照按模型归集，合并提交时间线并关联基准测试和验收报告。",
+          "refs": [
+            "f90c6669",
+            "0afb23ac"
+          ]
+        },
+        {
+          "text": "同步 Bio-vLLM V29 架构图，支持分区浏览和矢量图下载。",
+          "refs": [
+            "2b19c154"
+          ]
+        }
+      ]
+    },
+    {
+      "start": "2026-12-01",
+      "summary": "梳理 BioCompose 在架构中的位置和依赖能力。",
+      "items": [
+        {
+          "text": "以 BioCompose 为中心调整架构图，列明 Bio-vLLM 使用的 vLLM-HUST 功能。",
+          "refs": [
+            "100d9a1c",
+            "02cab589"
+          ]
+        }
+      ]
+    }
+  ],
+  "evidence": {
+    "f90c6669": {
+      "date": "2026-12-26",
+      "title": "按模型归集性能对照，合并提交时间线并关联 Benchmark 和验收报告",
+      "url": "https://github.com/vLLM-HUST/scientist-lightweight-vllm-pages/commit/f90c6669590a5ec44116eb3eece32f0cba1c9967"
+    },
+    "0afb23ac": {
+      "date": "2026-12-26",
+      "title": "同步 Scientist-vLLM b49bcf1e 的任务覆盖、性能对照、版本验收和代码变更",
+      "url": "https://github.com/vLLM-HUST/scientist-lightweight-vllm-pages/commit/0afb23ac437e6c3db26f2ca5199c13cce3fb8c08"
+    },
+    "2b19c154": {
+      "date": "2026-12-26",
+      "title": "docs: 同步 Bio-vLLM V29 架构图、分区浏览与矢量下载",
+      "url": "https://github.com/vLLM-HUST/scientist-lightweight-vllm-pages/commit/2b19c1547b2e1564a1268da2abc2899a0816106e"
+    },
+    "100d9a1c": {
+      "date": "2026-12-04",
+      "title": "docs: center BioCompose in scoped architecture diagram",
+      "url": "https://github.com/vLLM-HUST/scientist-lightweight-vllm-pages/commit/100d9a1cac625d778c28a53828bf6b4b24b9305f"
+    },
+    "02cab589": {
+      "date": "2026-12-04",
+      "title": "docs: specify the vLLM-HUST capabilities used by Bio-vLLM",
+      "url": "https://github.com/vLLM-HUST/scientist-lightweight-vllm-pages/commit/02cab5896dfa8139adbbe9515a73dea09748054e"
+    }
+  },
+  "updatedAt": "2026-12-27T14:46:22.318Z"
+}

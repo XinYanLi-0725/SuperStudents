@@ -1,0 +1,245 @@
+{
+  "month": "2026-12",
+  "monthly": {
+    "summary": "为 SuperBioAgent 增加 macOS 版本，改进研究工作台和 ACL Graph 专题。",
+    "items": [
+      {
+        "text": "打通 macOS arm64 应用构建、验证和下载流程，在下载页与 Windows 版本并列展示。",
+        "refs": [
+          "42d12b14",
+          "34f549aa",
+          "pr1"
+        ]
+      },
+      {
+        "text": "在研究工作台保留跨会话草稿和引用，修复报告目录定位、取消状态和流式回答排版。",
+        "refs": [
+          "ff10d731",
+          "78315585",
+          "5313a80c",
+          "504fce32"
+        ]
+      },
+      {
+        "text": "重排 ACL Graph 专题的六个问题，把技术机制、参考工作和待研究问题逐项对应。",
+        "refs": [
+          "2cb66e9f",
+          "9fcde29f"
+        ]
+      }
+    ]
+  },
+  "weeks": [
+    {
+      "start": "2026-12-21",
+      "summary": "为 SuperBioAgent 增加 macOS 构建和下载支持。",
+      "items": [
+        {
+          "text": "完成 Apple Silicon 版桌面应用的构建与校验，在官网加入与 Windows 并列的下载入口。",
+          "refs": [
+            "42d12b14",
+            "34f549aa",
+            "pr1"
+          ]
+        },
+        {
+          "text": "隔离钥匙串测试，验证应用重启后仍能读取凭据。将 macOS 打包限定在桌面发布流程内。",
+          "refs": [
+            "8dfbbde3",
+            "af83c8d1"
+          ]
+        }
+      ]
+    },
+    {
+      "start": "2026-12-14",
+      "summary": "改进研究工作台的会话恢复和 ACL Graph 专题阅读体验。",
+      "items": [
+        {
+          "text": "在 ACL Graph 专题中按机制关联工作和研究问题，调整卡片宽度与布局。",
+          "refs": [
+            "9fcde29f",
+            "e09e68dd",
+            "pr343"
+          ]
+        },
+        {
+          "text": "保留未完成的草稿，统一流式回答和普通回答排版，修复报告目录滚动定位。",
+          "refs": [
+            "504fce32",
+            "b1f07653",
+            "78315585"
+          ]
+        },
+        {
+          "text": "核实取消结果，区分用量限制与流式限速，保留检索摘录的说明。",
+          "refs": [
+            "5313a80c",
+            "656d978d",
+            "609375df"
+          ]
+        }
+      ]
+    },
+    {
+      "start": "2026-12-07",
+      "summary": "让研究工作台保留会话草稿、技能和引用，自动同步报告。",
+      "items": [
+        {
+          "text": "调整技能选择器和输入框，切换会话后保留草稿、所选技能和引用。",
+          "refs": [
+            "8a9f74b1",
+            "ff10d731",
+            "fa732c46"
+          ]
+        },
+        {
+          "text": "根据可引用报告调整示例，优化请求与确认卡定位，在材料就绪后自动同步列表。",
+          "refs": [
+            "5879d016",
+            "97bfc87e",
+            "fda46b95",
+            "06eb80c4"
+          ]
+        }
+      ]
+    },
+    {
+      "start": "2026-12-01",
+      "summary": "试做 ACL Graph 专题的分题导航与证据检索。",
+      "items": [
+        {
+          "text": "重新划分导引章节，增加时间线开关和分题导航，围绕机制与证据重组六个问题。",
+          "refs": [
+            "e45749f4",
+            "c0fbe170",
+            "2cb66e9f"
+          ]
+        }
+      ]
+    }
+  ],
+  "evidence": {
+    "78315585": {
+      "date": "2026-12-14",
+      "title": "fix(workbench): 在原版报告内定位目录锚点并验证实际滚动 (#265) (#310)",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/783155851ba9536baf3db0253361a064780fd17e"
+    },
+    "42d12b14": {
+      "date": "2026-12-25",
+      "title": "feat: build, verify and distribute SuperBioAgent for macOS arm64",
+      "url": "https://github.com/intellistream/SuperBioAgent/commit/42d12b149def6567e243f42884de90312603e7e6"
+    },
+    "34f549aa": {
+      "date": "2026-12-25",
+      "title": "feat(site): offer verified macOS arm64 downloads alongside Windows",
+      "url": "https://github.com/intellistream/SuperBioAgent/commit/34f549aa6680e75d1198c9585f8eae2e63e744c6"
+    },
+    "pr1": {
+      "date": "2026-12-25",
+      "title": "feat: 新增 macOS arm64 支持及双平台自动化发布",
+      "url": "https://github.com/intellistream/SuperBioAgent/pull/1"
+    },
+    "8dfbbde3": {
+      "date": "2026-12-25",
+      "title": "test: isolate macOS keychain access and verify credentials after restart",
+      "url": "https://github.com/intellistream/SuperBioAgent/commit/8dfbbde31f4a18a3d8e0e64b473c25a17d194cf9"
+    },
+    "af83c8d1": {
+      "date": "2026-12-25",
+      "title": "ci: run macOS packaging only in the desktop release workflow",
+      "url": "https://github.com/intellistream/SuperBioAgent/commit/af83c8d12e1f12ee7651c7c819d048cee7a31207"
+    },
+    "9fcde29f": {
+      "date": "2026-12-16",
+      "title": "ACL Graph 专题剖析：按机制关系对照现有工作，逐条关联研究机会与证据（#285） (#343)",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/9fcde29f8e4cc4937c72972aa5b69a1932a57692"
+    },
+    "e09e68dd": {
+      "date": "2026-12-15",
+      "title": "fix(aclgraph): 统一专题剖析页面布局，修复卡片宽度与空栏问题",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/e09e68ddd48cdc21d46a64c5088bfb20504dedff"
+    },
+    "pr343": {
+      "date": "2026-12-15",
+      "title": "ACL Graph 专题剖析：按机制关系对照现有工作，逐条关联研究机会与证据（#285）",
+      "url": "https://github.com/intellistream/auto-research-report-website/pull/343"
+    },
+    "504fce32": {
+      "date": "2026-12-14",
+      "title": "工作台：统一普通回答、流式输出和中断草稿的 Markdown 排版 (#311)",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/504fce322345b6b92a63fa3c01e86c8b258dac4a"
+    },
+    "b1f07653": {
+      "date": "2026-12-14",
+      "title": "fix(workbench): 回放窗口过期后仍展示可用的提问与草稿 (#271) (#309)",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/b1f076532886cc85fd1e47b5b2608be50a39b0b7"
+    },
+    "5313a80c": {
+      "date": "2026-12-14",
+      "title": "fix(agent): 取消回执不确定时自动核实原任务状态 (#251)",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/5313a80cc75cd8f3a261d5f039869d5eb452e3a2"
+    },
+    "656d978d": {
+      "date": "2026-12-14",
+      "title": "fix(agent): distinguish admission limits from stream throttling (#253)",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/656d978d3abaa40079ace5f5ea9d3b5f86d801ba"
+    },
+    "609375df": {
+      "date": "2026-12-14",
+      "title": "研究查询：区分综合回答与检索摘录，重开会话后保留降级说明 (#252)",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/609375df213447b3ec9e4fff55582055af9be4c1"
+    },
+    "8a9f74b1": {
+      "date": "2026-12-07",
+      "title": "feat(workbench): 技能标签下沉到底部工具栏并补齐选择器交互 (#192)",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/8a9f74b1cd48357e6641d75437948615cf151855"
+    },
+    "ff10d731": {
+      "date": "2026-12-08",
+      "title": "研究查询：切换对话后保留草稿文字、Skill 和引用 (#224)",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/ff10d73186c0bc2a4f89b65af81e15baeaba1012"
+    },
+    "fa732c46": {
+      "date": "2026-12-07",
+      "title": "fix(workbench): 选择 Skill 后保持输入框全宽并回缩高度",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/fa732c46ad78589e7d2dfa6de98ca63011fb35a4"
+    },
+    "5879d016": {
+      "date": "2026-12-09",
+      "title": "研究工作台：深研材料就绪后自动同步项目报告列表 (#258)",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/5879d016286cdf5830e03ea27ff0512fd075febc"
+    },
+    "97bfc87e": {
+      "date": "2026-12-08",
+      "title": "fix(workbench): 按项目可引用报告调整首页示例 (#226)",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/97bfc87e4c7f2866240424866af0eebdc00e1837"
+    },
+    "fda46b95": {
+      "date": "2026-12-08",
+      "title": "fix(workbench): 定位新请求和研究确认卡并保留阅读位置 (#225)",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/fda46b95efe65de9da16ca15d56bcf8813b91146"
+    },
+    "06eb80c4": {
+      "date": "2026-12-07",
+      "title": "fix(workbench): 深度研究确认卡出现时滚入视口",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/06eb80c469c2330eeeb3b12a096a2fa3b9aa74c1"
+    },
+    "e45749f4": {
+      "date": "2026-12-03",
+      "title": "Improve ACL Graph guide section hierarchy and timeline controls",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/e45749f4c7d85f40d933609a688d03aa0ff11356"
+    },
+    "c0fbe170": {
+      "date": "2026-12-03",
+      "title": "Prototype per-problem ACL Graph analysis navigation",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/c0fbe1706ff918357f3ce106333f273cdfc83e83"
+    },
+    "2cb66e9f": {
+      "date": "2026-12-04",
+      "title": "按机制与证据重组 ACL Graph 六题专题剖析",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/2cb66e9fb8acb5d3aad0085e24086da58ec02863"
+    }
+  },
+  "updatedAt": "2026-12-27T14:46:22.321Z"
+}

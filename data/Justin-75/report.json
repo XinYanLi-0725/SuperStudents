@@ -1,0 +1,74 @@
+{
+  "month": "2026-12",
+  "monthly": {
+    "summary": "完成分布式并行计算优化专题，补齐概念说明、公式适用范围和浏览器验证。",
+    "items": [
+      {
+        "text": "为研究报告站新增分布式并行计算优化导引和专题剖析，整理阅读路线。",
+        "refs": [
+          "0bcb03ac",
+          "pr139"
+        ]
+      },
+      {
+        "text": "根据浏览器验证结果修订页面，并说明并行计算公式适用的条件。",
+        "refs": [
+          "a2c2e71f",
+          "45eb7483",
+          "2537d516"
+        ]
+      }
+    ]
+  },
+  "weeks": [
+    {
+      "start": "2026-12-01",
+      "summary": "撰写分布式并行计算优化专题，校对公式并验证页面。",
+      "items": [
+        {
+          "text": "新增专题导引与剖析，完成第 138 号任务的内容和发布前检查。",
+          "refs": [
+            "0bcb03ac",
+            "45eb7483",
+            "pr139"
+          ]
+        },
+        {
+          "text": "记录浏览器验证过程，补充关键概念和公式的适用范围。",
+          "refs": [
+            "a2c2e71f",
+            "2537d516"
+          ]
+        }
+      ]
+    }
+  ],
+  "evidence": {
+    "0bcb03ac": {
+      "date": "2026-12-02",
+      "title": "feat(topics): add distributed parallel optimization guide and analysis",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/0bcb03ac7d1e0572102beb5d504099c96d3b8dcf"
+    },
+    "45eb7483": {
+      "date": "2026-12-02",
+      "title": "feat(topics): complete issue 138 content and preflight fixes",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/45eb748370582a1bf295c9db09e451f46a5ebcf2"
+    },
+    "pr139": {
+      "date": "2026-12-02",
+      "title": "feat(topics): 新增分布式并行计算优化专题",
+      "url": "https://github.com/intellistream/auto-research-report-website/pull/139"
+    },
+    "a2c2e71f": {
+      "date": "2026-12-02",
+      "title": "docs(topics): record issue 138 evidence and browser validation",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/a2c2e71ff36719004c35ab17e83ac4c37b652092"
+    },
+    "2537d516": {
+      "date": "2026-12-04",
+      "title": "docs(topics): clarify parallel guide concepts and formula scope",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/2537d516e6b65bb24733a563f9c41350f235463a"
+    }
+  },
+  "updatedAt": "2026-12-27T14:46:22.305Z"
+}

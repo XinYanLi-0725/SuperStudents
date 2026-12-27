@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 214" fill="none">
+  <defs>
+    <pattern id="grid" x="0" y="0" width="56" height="30" patternUnits="userSpaceOnUse">
+      <path d="M0 0 56 30M56 0 0 30" stroke="#239f80" stroke-opacity=".14" stroke-width=".85"/>
+      <circle cx="28" cy="15" r="1.35" fill="#299f85" fill-opacity=".26"/>
+    </pattern>
+    <linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".45" stop-color="white"/></linearGradient>
+    <mask id="veil"><rect width="540" height="214" fill="url(#fade)"/></mask>
+    <linearGradient id="high" x2=".6" y2="1"><stop stop-color="#a6f1d8"/><stop offset="1" stop-color="#47d5a7"/></linearGradient>
+    <linearGradient id="shade" x2="0" y2="1"><stop stop-color="#0a9a7b"/><stop offset="1" stop-color="#12bc95"/></linearGradient>
+    <linearGradient id="light" x2="0" y2="1"><stop stop-color="#29c495"/><stop offset="1" stop-color="#6de5be"/></linearGradient>
+    <linearGradient id="paper" x1="0" y1=".25" x2="1" y2=".85"><stop stop-color="white"/><stop offset="1" stop-color="#bdfbec"/></linearGradient>
+    <path id="spark" d="M0-9Q1-1 8 0 1 1 0 9-1 1-8 0-1-1 0-9Z" fill="#13ab88"/>
+    <g id="tile" stroke="white" stroke-opacity=".7" stroke-width="1" stroke-linejoin="round">
+      <path d="m0-15 27 14v6L0 19l-27-14v-6Z" fill="#9be6cc"/>
+      <path d="m0-15 27 14L0 13-27-1Z" fill="#c8f7e6"/>
+    </g>
+    <g id="block" stroke="white" stroke-width=".9" stroke-linejoin="round" stroke-opacity=".6">
+      <path d="m-27-22 27 14v27L-27 5Z" fill="url(#light)"/>
+      <path d="M27-22 0-8v27L27 5Z" fill="url(#shade)"/>
+      <path d="m0-36 27 14L0-8l-27-14Z" fill="url(#high)"/>
+    </g>
+    <g id="ghost">
+      <path d="M0-32 27-18V5L0 19-27 5v-23Z" fill="#fff" fill-opacity=".48" stroke="#76d7b9" stroke-width=".85" stroke-dasharray="3 3"/>
+      <path d="M-27-18 0-4 27-18M0-4V19" stroke="#76d7b9" stroke-width=".85" stroke-dasharray="3 3"/>
+    </g>
+    <g id="two"><use href="#block"/><use href="#block" y="-27"/></g>
+    <g id="three"><use href="#two"/><use href="#block" y="-54"/></g>
+  </defs>
+  <g mask="url(#veil)">
+    <rect width="540" height="214" fill="url(#grid)"/>
+    <path d="M85 145 309 25l196 105-224 120Z" fill="#5fe7b8" opacity=".09"/>
+    <path d="m112 150 196-105 168 90-196 105Z" fill="#58d9b3" opacity=".13"/>
+    <g opacity=".56">
+      <use href="#tile" x="280" y="70"/><use href="#tile" x="308" y="85"/><use href="#tile" x="336" y="100"/>
+      <use href="#tile" x="224" y="100"/><use href="#tile" x="196" y="115"/><use href="#tile" x="168" y="130"/>
+      <use href="#tile" x="140" y="145"/><use href="#tile" x="112" y="160"/>
+      <use href="#tile" x="476" y="145"/><use href="#tile" x="504" y="160"/>
+    </g>
+    <use href="#ghost" x="448" y="100"/>
+    <use href="#tile" x="252" y="115"/><use href="#tile" x="280" y="130"/>
+    <use href="#tile" x="308" y="145"/><use href="#tile" x="336" y="160"/><use href="#tile" x="364" y="175"/>
+    <use href="#block" x="224" y="130"/><use href="#tile" x="252" y="145"/>
+    <use href="#block" x="196" y="145"/><use href="#tile" x="168" y="160"/>
+    <use href="#tile" x="140" y="175"/><use href="#tile" x="196" y="175"/>
+    <use href="#block" x="280" y="160"/><use href="#two" x="308" y="145"/>
+    <use href="#three" x="336" y="130"/><use href="#block" x="364" y="115"/>
+    <use href="#two" x="392" y="130"/><use href="#tile" x="420" y="145"/>
+    <use href="#tile" x="448" y="160"/><use href="#block" x="364" y="145"/>
+    <use href="#two" x="336" y="160"/><use href="#block" x="308" y="175"/>
+    <use href="#tile" x="224" y="190"/><use href="#tile" x="252" y="205"/>
+    <use href="#tile" x="224" y="160"/><use href="#block" x="252" y="175"/>
+    <use href="#tile" x="280" y="190"/><use href="#tile" x="308" y="205"/>
+    <use href="#tile" x="336" y="190"/><use href="#block" x="364" y="175"/>
+    <use href="#block" x="392" y="160"/><use href="#tile" x="420" y="175"/>
+    <use href="#tile" x="392" y="190"/><use href="#ghost" x="364" y="205"/>
+    <use href="#ghost" x="112" y="130"/>
+  </g>
+  <path d="M72 112c77-63 128 5 132-38 4-42-84 11 1 18 44 4 82-48 154-46" stroke="#089575" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="4 6"/>
+  <g stroke="#09896f" stroke-width="1.5" stroke-linejoin="round">
+    <path d="m348 40 105-26-52 64-15-25Z" fill="url(#paper)"/>
+    <path d="m348 40 105-26-73 37Z" fill="white"/>
+    <path d="m380 51 73-37-63 47-11 9Z" fill="#49cba4"/>
+    <path d="m379 70 9-15 6 8Z" fill="#0a876c"/>
+    <path d="m388 55 65-41-36 61Z" fill="url(#paper)"/>
+  </g>
+  <use href="#spark" x="239" y="36"/><use href="#spark" x="478" y="72"/>
+  <use href="#spark" transform="translate(158 111) scale(.68)"/>
+  <use href="#spark" transform="translate(316 20) scale(.54)"/>
+  <use href="#spark" transform="translate(468 61) scale(.48)"/>
+  <path d="m273 74 4-6 4 6-4 6Z" fill="#ffb559"/>
+  <circle cx="135" cy="57" r="3.5" fill="#6bdbb8"/><circle cx="504" cy="116" r="4" fill="#ffb559"/>
+</svg>
