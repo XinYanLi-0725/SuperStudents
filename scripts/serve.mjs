@@ -10,7 +10,7 @@ const port = Number(process.env.PORT || 4173);
 const prefix = '/SuperStudents/';
 build();
 let timer;
-for (const dir of ['data','site']) {
+for (const dir of ['data','site','archive']) {
   watch(file(dir), {recursive:true}, () => {
     clearTimeout(timer);
     timer = setTimeout(() => {

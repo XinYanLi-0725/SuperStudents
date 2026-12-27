@@ -4,9 +4,9 @@
 
 [把仓库拉到本地](https://lab.sage.org.ai/SuperStudents/guide/)，用支持项目 Skill 的 Agent 打开。它会自动调用 [student-report](.agents/skills/student-report/SKILL.md)，把你的提交、PR 和随手记下的进展整理成周报，再把每周的成果汇成月报。
 
-实验终于跑通的那天，趁还记得，跟 Agent 聊聊你改了哪一步，又是怎么验证的。每次整理月报，它会把值得留下的细节写成简历草稿。经你确认后，这些成果就能一点点写进简历里的项目经历。
+实验终于跑通的那天，趁还记得，跟 Agent 聊聊你改了哪一步，又是怎么验证的。整理月报时，它会把这些细节写进[你的第一份简历草稿](.agents/skills/student-resume/SKILL.md)。原始笔记留在本机，哪些内容值得分享，由你来定。
 
-[设置每周提醒](https://lab.sage.org.ai/SuperStudents/guide/#reminders) · [翻阅往月记录](archive/)
+[设置提醒](https://lab.sage.org.ai/SuperStudents/guide/#reminders) · [简历模板](https://github.com/intellistream/ResumeTemplate) · [翻阅往月记录](archive/)
 
 ---
 

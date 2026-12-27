@@ -2,7 +2,7 @@ import {execFileSync} from 'node:child_process';
 import {lstatSync, mkdirSync, readdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {file, json, loginRE, read, validateReport} from './data.mjs';
-import {monthOf, weekOf} from '../site/calendar.mjs';
+import {emptyReport, monthOf, previousMonth, weekOf} from '../site/calendar.mjs';
 import {activityByDay, dayLong, monthLong, weekLabel, asRepo, sourceLabel} from '../site/report.mjs';
 
 // GitHub renders each member's README. Keep the original structured record
@@ -62,6 +62,48 @@ export function archiveReport(login, report, day, root=file('archive'), suppleme
     }
   }
   return dir;
+}
+
+// Construct a read-only view from exactly one calendar month. A late week is
+// stored separately and may have reused a short reference from the original.
+export function previousSnapshot({login,report}, day, root=file('archive')) {
+  if (!loginRE.test(login)) throw new Error('归档成员无效');
+  const month=previousMonth(day);
+  const dir=join(root,month,login);
+  const active=report.month===month ? report : null;
+  if (!lstatSync(dir,{throwIfNoEntry:false})?.isDirectory()) return active;
+  const names=readdirSync(dir,{withFileTypes:true}).filter(entry=>entry.isFile()).map(entry=>entry.name).sort();
+  const readMonth=(stem,extra='')=>{
+    const row=read(join(dir,stem+'.json'));
+    validateReport(row,day,extra);
+    if (row.month!==month) throw new Error('归档月份与目录不匹配');
+    return row;
+  };
+  const original=names.includes('report.json') ? readMonth('report') : active;
+  const result=structuredClone(original || emptyReport(month));
+  for (const name of names.filter(n=>/^\d{4}-\d\d-\d\d\.json$/.test(n))) {
+    const start=name.slice(0,10);
+    const extra=readMonth(start,start);
+    if (result.weeks.some(w=>w.start===start)) throw new Error('补记与已有周报冲突 '+start);
+    const ids=new Map();
+    for (const [key,entry] of Object.entries(extra.evidence)) {
+      const found=Object.entries(result.evidence).find(([,s])=>s.url.toLowerCase()===entry.url.toLowerCase());
+      if (found && (entry.date!==found[1].date || entry.private!==found[1].private)) {
+        throw new Error('补记链接的日期或可见性冲突 '+start);
+      }
+      const id=found?.[0] || start+'.'+key;
+      ids.set(key,id);
+      if (!found) result.evidence[id]=entry;
+    }
+    const [week]=extra.weeks;
+    const items=week.items.map(item=>({...item,refs:item.refs.map(id=>ids.get(id))}));
+    result.weeks.push({...week,items,supplement:true});
+    result.daily={...extra.daily,...result.daily};
+    if (result.monthly) result.monthly.items.push(...items.map(item=>({
+      ...item,text:'补记 · '+weekLabel(weekOf(start))+' · '+item.text
+    })));
+  }
+  return result;
 }
 
 export function checkArchive(day, root=file('archive')) {

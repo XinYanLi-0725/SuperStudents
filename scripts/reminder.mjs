@@ -1,9 +1,9 @@
 import {existsSync, mkdirSync, writeFileSync} from 'node:fs';
-import {join} from 'node:path';
+import {dirname,join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {file, read, roster, loginRE} from './data.mjs';
 import {gitSetting, identify} from './report.mjs';
-import {monthOf, previousWeek, today} from '../site/calendar.mjs';
+import {monthOf, previousMonth, previousWeek, resumeState, today} from '../site/calendar.mjs';
 import {weekLabel} from '../site/report.mjs';
 
 function hasWeek(path, start) {
@@ -37,24 +37,53 @@ export function localMember(config=gitSetting, members=roster()) {
   return identify('',members,config,()=>'');
 }
 
+function claim(marker,day) {
+  mkdirSync(dirname(marker),{recursive:true});
+  // Parallel sessions and the two entry events share one exclusive claim.
+  try { writeFileSync(marker,day+'\n',{flag:'wx'}); return true; }
+  catch (error) { if(error.code==='EEXIST') return; throw error; }
+}
+
 export function claimReminder(login, day=today(), root=file()) {
   if (!login) return;
   const {missing,start,notified}=weeklyStatus(login,day,root);
-  if (notified || !missing.length) return;
-  const directory=join(root,'.local','reminders',login);
-  mkdirSync(directory,{recursive:true});
-  // Parallel sessions and the two entry events share one exclusive claim.
-  try { writeFileSync(join(directory,start),day+'\n',{flag:'wx'}); }
-  catch (error) { if(error.code==='EEXIST') return; throw error; }
+  if (notified || !missing.length || !claim(join(root,'.local','reminders',login,start),day)) return;
   const dates=missing.map(weekLabel).join('、');
-  return '上周有哪些事值得记下来？'+dates+' 的周报还没整理。可以说「用 $student-report 帮我整理上周的工作」。';
+  return dates+' 的周报还没整理。可以说「用 $student-report 帮我整理上周的工作」。实验、读论文和讨论得出的结论也值得记下来。';
+}
+
+export function resumeStatus(login, day=today(), root=file()) {
+  if (!loginRE.test(login)) throw new Error('无效的提醒对象');
+  const profile=read(join(root,'data',login,'profile.json'));
+  const previous=previousMonth(day);
+  const last=join(root,'archive',previous,login,'report.json');
+  const current=read(join(root,'data',login,'report.json'));
+  const past=existsSync(last)?read(last):current.month===previous?current:null;
+  const hasDraft=existsSync(join(root,'.local',login+'.resume.md'));
+  const linked=Boolean(profile.resume);
+  const overdue=resumeState(profile.resume,day)==='overdue';
+  const notified=existsSync(join(root,'.local','resume-reminders',login,monthOf(day)));
+  const action=!linked && !hasDraft ? 'start' : overdue ? 'overdue' : past?.monthly ? 'review' : null;
+  return {action,hasDraft,linked,notified};
+}
+
+export function claimResumeReminder(login,day=today(),root=file(),config=gitSetting) {
+  if (!login || /^(?:false|off|no|0)$/i.test(config('superstudents.resumeReminders',true))) return;
+  const {action,notified}=resumeStatus(login,day,root);
+  if (!action || notified || !claim(join(root,'.local','resume-reminders',login,monthOf(day)),day)) return;
+  if (action==='start') return '想把做过的事写进第一份简历吗？可以说「用 $student-resume 从我的周报和月报生成本地初稿」。没有记录时，先聊一个你做过的项目。';
+  const reason=action==='overdue'?'你的简历仓库超过半年没有更新了。':'上个月的工作已经可以回顾了。';
+  return reason+'可以说「用 $student-resume 对照已有简历，列出值得补充的项目经历」。';
 }
 
 export function notify() {
   // Discard hook input without decoding, saving or passing it to a model.
   if (!process.stdin.isTTY) process.stdin.resume();
   try {
-    const message=claimReminder(localMember());
+    const login=localMember();
+    const message=[claimReminder,claimResumeReminder].map(check=>{
+      try { return check(login); } catch { return ''; }
+    }).filter(Boolean).join('\n');
     if (message) console.log(JSON.stringify({systemMessage:message}));
   } catch {
     // Fail quietly on a missing checkout, incomplete draft, or read-only disk.
@@ -64,6 +93,6 @@ export function notify() {
 
 if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
   const login=process.argv[2] ? identify(process.argv[2]) : localMember();
-  if (login) console.log(JSON.stringify(weeklyStatus(login),null,2));
+  if (login) console.log(JSON.stringify({...weeklyStatus(login),resume:resumeStatus(login)},null,2));
   else console.log('提醒已关闭或未匹配成员。请检查本仓库的 superstudents.login 和 superstudents.reminders。');
 }

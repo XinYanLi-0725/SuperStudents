@@ -2,6 +2,7 @@ import { readFileSync, readdirSync, writeFileSync, renameSync, mkdirSync } from 
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDay, monthOf, today, weekOf } from '../site/calendar.mjs';
+import {checkPublicText,checkResumeLink} from './privacy.mjs';
 
 export const root = fileURLToPath(new URL('../', import.meta.url));
 export const file = (...parts) => resolve(root, ...parts);
@@ -43,9 +44,13 @@ export function validateProfile(p, login) {
   if (r === null) return;
   object(r, ['repo', 'url', 'pushedAt', 'unavailable'], 'resume');
   check(typeof r.repo === 'string' && repoRE.test(r.repo), '简历仓库格式应为 owner/repo');
+  check(r.repo.toLowerCase()!=='intellistream/resumetemplate','请关联自己的简历仓库，公共模板不能作为个人简历');
   line(r.url, 1024, '简历链接');
   const url = new URL(r.url);
   check(url.protocol === 'https:' && !url.username && !url.password, '请使用公开的 HTTPS 简历链接');
+  checkResumeLink(url);
+  check(!/^https:\/\/(?:github\.com\/intellistream|lab\.sage\.org\.ai)\/resumetemplate(?:[/?#]|$)/i.test(url.href),
+    '请填写个人简历地址，不能使用公共模板预览页');
   check(r.pushedAt === null || timestamp(r.pushedAt), 'pushedAt 必须是 UTC 时间或 null');
   if (own(r, 'unavailable')) check(typeof r.unavailable === 'boolean', 'unavailable 必须是布尔值');
 }
@@ -115,6 +120,7 @@ export function validateReport(report, day = today(), supplementStart = '') {
     check(!weeks.length || monthly !== null, '有周报时需同步更新月报');
   }
   for (const key of Object.keys(evidence)) check(used.has(key), '证据未被引用 ' + key);
+  checkPublicText(report);
 }
 
 export function roster() {

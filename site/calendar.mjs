@@ -19,6 +19,7 @@ export function monthEnd(month) {
   d.setUTCMonth(d.getUTCMonth() + 1, 0);
   return iso(d);
 }
+export const previousMonth = day => monthOf(shift(monthOf(day) + '-01', -1));
 
 export const weekdayIndex = day => (asDate(day).getUTCDay() + 6) % 7;
 export function weekOf(day) {
@@ -64,4 +65,14 @@ export function emptyReport(month) {
 }
 export function currentReport(report, day) {
   return report.month === monthOf(day) ? report : emptyReport(monthOf(day));
+}
+
+// A tab can cross midnight before the first build of the next month.
+// An explicit month in a shared link must never silently select another report.
+export function memberPeriod(report, snapshot, day, requested) {
+  if (!requested || requested === monthOf(day)) return {report:currentReport(report,day), view:'current'};
+  const previous=previousMonth(day);
+  if (requested!==previous) return {report:emptyReport(previous), view:'unavailable'};
+  const record=[snapshot,report].find(item=>item?.month===previous);
+  return {report:record ?? emptyReport(previous),view:'snapshot'};
 }
