@@ -20,8 +20,9 @@ export function monthEnd(month) {
   return iso(d);
 }
 
+export const weekdayIndex = day => (asDate(day).getUTCDay() + 6) % 7;
 export function weekOf(day) {
-  const monday = shift(day, -((asDate(day).getUTCDay() + 6) % 7));
+  const monday = shift(day, -weekdayIndex(day));
   const sunday = shift(monday, 6);
   const month = monthOf(day);
   return {

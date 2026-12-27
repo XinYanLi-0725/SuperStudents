@@ -19,7 +19,22 @@ test('the overview shows only the current week and clips a cross-month week',()=
   assert.doesNotMatch(html,/本月工作|本月提交|仅在月报中显示|data-mode|次提交/);
   assert.ok(html.includes(block.summary));
   assert.equal(directory([member],day,{query:'仅在月报中显示'}).count,0);
-  assert.equal((html.match(/class="tick/g)||[]).length,31);
+  assert.equal((html.match(/class="calendar-week"/g)||[]).length,5);
+});
+test('member name opens the team report and the separate profile link goes to that member on GitHub',()=>{
+  const second={...m,login:'Student-two',id:2};
+  const result=directory([m,second],day);
+  const rows=result.html.split('<article class="row student">').slice(1);
+  assert.equal(rows.length,2);
+  for (const [index,login] of ['Student','Student-two'].entries()) {
+    const row=rows[index];
+    const offsets=[`href="./members/${login}/"`, '<strong>'+login+'</strong>', '</a>',
+      `href="https://github.com/${login}"`, 'class="topic"', block.summary, 'class="month-calendar"'].map(s=>row.indexOf(s));
+    assert.ok(offsets.every((n,i)=>n>=0 && (!i || n>offsets[i-1])));
+    const profile=row.match(/<a [^>]*class="github-link"[^>]*>/)?.[0];
+    assert.ok(profile?.includes('target="_blank"') && profile.includes('rel="noopener noreferrer"'));
+    assert.match(row,/aria-label="[^"]*12月26日 周六/);
+  }
 });
 test('current week precedes month, followed by collapsed previous weeks, newest first',()=>{
   const html=memberPage(m,day);

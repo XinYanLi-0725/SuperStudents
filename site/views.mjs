@@ -1,5 +1,5 @@
-import {weekOf, monthOf, today, resumeState} from './calendar.mjs';
-import {activityByDay, monthDays, dayLong, monthLong, weekLabel, asRepo, esc, isCommit, sourceLabel, reportItems} from './report.mjs';
+import {weekOf, weekdayIndex, monthOf, today, resumeState} from './calendar.mjs';
+import {activityByDay, monthWeeks, dayLong, monthLong, weekLabel, asRepo, esc, isCommit, sourceLabel, reportItems} from './report.mjs';
 
 export const repo = 'https://github.com/intellistream/SuperStudents';
 const base = typeof document === 'undefined' ? './' : document.body.dataset.base;
@@ -10,8 +10,9 @@ const external = (url, label, cls = '', title = '') =>
   `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer"${title ? ' title="' + esc(title) + '"' : ''}>${label}</a>`;
 const memberUrl = m => base + 'members/' + m.login + '/';
 const dayShort = d => d.slice(5).replace('-', '.');
-const github = (m, label) => external('https://github.com/' + m.login,
-  icon('Github',16) + label + icon('ArrowUpRight',14), 'github-link');
+const github = m => external('https://github.com/' + m.login,
+  icon('Github',16) + '<span><span class="sr">'+esc(m.login)+' 的</span>GitHub 主页</span>' +
+  icon('ArrowUpRight',14), 'github-link');
 
 export function header(route, overdue) {
   const nav = (url, name, label) => {
@@ -78,7 +79,7 @@ export function overview(team, day) {
   <section class="directory" aria-label="成员动态">
     <div class="toolbar">
       <div class="month-key"><h2>${Number(day.slice(5,7))} 月活动</h2>
-        <span><i class="marker"></i>点击有记录的日期查看当天工作</span>
+        <span><i class="marker"></i>点击绿色日期查看当天工作</span>
       </div>
       <div class="controls">
         <label class="search">${icon('Search',17)}<input id="search" type="search" autocomplete="off" aria-label="搜索成员或本周工作" placeholder="搜索成员或本周工作"><kbd>/</kbd></label>
@@ -92,39 +93,48 @@ export function overview(team, day) {
   </section>`;
 }
 
-function dateStrip(dates, day, m) {
-  const activity = m ? activityByDay(m.report,day) : null;
-  const cells = dates.map((date,index)=>{
-    const num = index+1;
+const weekdays = [...'一二三四五六日'];
+const weekLabels = '<div class="week-labels" aria-hidden="true">' +
+  weekdays.map(label=>'<span>'+label+'</span>').join('') + '</div>';
+
+function monthCalendar(weeks, day, m) {
+  const activity = activityByDay(m.report,day);
+  function cell(date, column) {
+    if (!date) return '<span aria-hidden="true"></span>';
     const dateClass = date===day ? ' today' : date>day ? ' future' : '';
-    if (!m) return `<span class="tick${dateClass}">${num}</span>`;
     const entry = activity.get(date);
-    const text = '<span>'+num+'</span>';
+    const text = '<span>'+Number(date.slice(-2))+'</span>';
     if (!entry) return `<span class="day${dateClass}" aria-hidden="true">${text}</span>`;
     const summary = entry.note || entry.links[0].title;
-    const label = m.login+' · '+dayLong(date)+' · '+summary;
+    const label = m.login+' · '+dayLong(date)+' 周'+weekdays[column]+' · '+summary;
     return `<button class="day recorded${dateClass}" data-date="${date}" data-login="${m.login}"
       aria-haspopup="dialog" aria-label="${esc(label)}" data-note="${esc(summary)}">${text}</button>`;
-  }).join('');
-  return `<div class="date-strip days-${dates.length}" ${m ? 'role="group" aria-label="'+m.login+' 每日记录"' : 'aria-hidden="true"'}>${cells}</div>`;
+  }
+  const lines = weeks.map(week=>'<div class="calendar-week">'+week.map(cell).join('')+'</div>');
+  return `<div class="month-calendar" role="group" aria-label="${esc(m.login)} · ${monthLong(day)}每日记录">
+    ${weekLabels}${lines.join('')}
+  </div>`;
 }
 
 export function directory(team, day, {query='',filter='all'}={}) {
-  const dates = monthDays(monthOf(day));
+  const weeks = monthWeeks(monthOf(day));
   const rows = overviewData(team, day).filter(({block,keywords}) =>
     (filter === 'all' || (filter === 'ready') === Boolean(block)) &&
     keywords.includes(query.toLowerCase().trim().replace(/^@/,'')));
   const html = `<div class="row column-head" aria-hidden="true">
-    <span>成员与本周进展 <b>${rows.length}</b></span>${dateStrip(dates,day)}<span></span>
+    <span>成员 <b>${rows.length}</b></span><span>本周进展</span>${weekLabels}
   </div>` + (rows.length ? rows.map(({m,block}) => {
     const summary = block ? esc(block.summary) : '<span class="waiting">本周暂无记录</span>';
     const warning = resumeState(m.resume,day)==='overdue' ? status(m,day) : '';
     return `<article class="row student">
-      <a class="student-link" href="${memberUrl(m)}">
-        ${avatar(m)}<span class="bio"><span class="name"><strong>${esc(m.login)}</strong>${warning}</span>
-          <span class="topic">${summary}</span></span>${icon('ChevronRight',18)}
-      </a>
-      ${dateStrip(dates,day,m)}
+      <div class="bio">
+        <a class="student-link" href="${memberUrl(m)}" title="查看 ${esc(m.login)} 的周报和月报">
+          ${avatar(m)}<span class="name"><strong>${esc(m.login)}</strong>${icon('ChevronRight',15)}</span>
+        </a>
+        ${github(m)}${warning}
+      </div>
+      <p class="topic">${summary}</p>
+      ${monthCalendar(weeks,day,m)}
     </article>`;
   }).join('') : `<div class="empty-search">${icon('Search',26)}<strong>没有找到符合条件的成员</strong><button id="clear">清空筛选</button></div>`);
   return {html,count:rows.length};
@@ -149,7 +159,7 @@ export function dayDetail(m, day, selected) {
   const entry=entries.get(selected);
   if (!entry) return '';
   const dates=[...entries.keys()], index=dates.indexOf(selected);
-  const weekDay='日一二三四五六'[new Date(selected+'T00:00:00Z').getUTCDay()];
+  const weekDay=weekdays[weekdayIndex(selected)];
   const move = (date,label,prev)=>`<button ${date ? 'data-move="'+date+'"' : 'disabled'}>
     ${prev ? icon('ArrowLeft',15) : ''}${label}${prev ? '' : icon('ArrowRight',15)}
   </button>`;
@@ -233,7 +243,7 @@ export function memberPage(m, day) {
   return `<div class="reading">
     <a class="back" href="${base}">${icon('ArrowLeft',16)}团队概览</a>
     <section class="panel profile">
-      <div class="who">${avatar(m,true)}<div><h1>${esc(m.login)}</h1>${github(m,'GitHub 主页')}</div></div>
+      <div class="who">${avatar(m,true)}<div><h1>${esc(m.login)}</h1>${github(m)}</div></div>
       <div class="profile-cv">
         <div><strong>${icon('FileUser',18)}个人简历</strong>${status(m,day)}${resumeLink(m)}</div>
         ${hasResume ? '<div>'+external('https://github.com/'+m.resume.repo,esc(m.resume.repo)+icon('ArrowUpRight',13))+'</div><div>'+resumeDate(m,day)+'</div>' : ''}
@@ -270,7 +280,7 @@ function snippet(code) {
 export function guide(team, requested) {
   const login = team.find(m=>m.login === requested)?.login || '<GitHub登录名>';
   return `<div class="reading guide">
-    <div class="page-title"><h1>使用指南</h1><p>每人维护自己的工作记录。合入 main 后，页面自动发布。</p></div>
+    <div class="page-title"><h1>使用指南</h1><p>从这周解决的一个问题开始，和 Agent 一起整理周报、月报和简历里的项目经历。</p></div>
     <section class="panel">
       <h2>${icon('SquareTerminal',21)}首次使用</h2>
       <p>在安装了 Git 和 Node.js 24 的电脑上克隆仓库，用支持 AGENTS.md 的 AI 打开项目目录。</p>
@@ -281,15 +291,16 @@ export function guide(team, requested) {
     <section class="panel">
       <h2>${icon('NotebookPen',21)}更新工作记录</h2>
       <p>AI 会核对本人的公开和已授权私有贡献，整理每日记录、周报与月报。用本人账号登录 GitHub CLI 或在本机设置 GH_TOKEN，才能自动查询有权访问的私有仓库。也可以直接告诉 AI 要补充哪些工作。</p>
-      ${snippet('请用 $student-report 更新我的本周一句话、周报和月报，附上对应的提交链接。')}
+      ${snippet('请用 $student-report 整理我的周报和月报，附上对应的提交链接，再帮我提炼值得写进简历的项目经历。')}
       <p>网站和 PR 公开可见。私有仓库链接仍需权限才能打开，但网址会显示仓库名。请核对准备公开的文字和链接。每次推送和创建 PR 都需要你明确同意，后续追加也要重新确认。</p>
-      <p>首页只显示本周一句话和当月的活动日期。点击绿色日期查看当天工作。个人页可以复制周报或月报，折叠的链接也会一起复制。</p>
+      <p>首页的月历每周一行，从周一排到周日。点绿色日期看当天记录，点姓名看周报和月报，姓名下方是同学的 GitHub 主页。复制报告时，折叠的链接也会一起复制。</p>
       <p>按北京时间每周一开始新一周，每月 1 日清空上月记录。月初的第一周从 1 日开始。本月此前的周报可在个人页底部展开。</p>
       ${external(repo+'/blob/main/AGENT.md','查看 AI 记录规则 '+icon('ArrowUpRight',15),'text-link')}
     </section>
     <section class="panel" id="resume">
-      <h2>${icon('FileUser',21)}关联个人简历</h2>
-      <p>把用户名、公开仓库和简历网址替换成自己的信息。省略网址时默认打开仓库首页。</p>
+      <h2>${icon('FileUser',21)}把成果写进简历</h2>
+      <p>整理月报时，Agent 会把你解决的问题、做法和已验证的结果写成简历草稿。同一项目有了新进展，就更新原来那段经历。草稿只保存在本机，确认文字和目标文件后才会写进你的简历。</p>
+      <p>还没关联简历也能整理草稿。要在个人页展示简历，请把下面的用户名、公开仓库和简历网址换成自己的。省略网址时默认打开仓库首页。</p>
       ${snippet('node scripts/refresh.mjs resume '+login+' owner/repo https://example.org/cv')}
       <p>命令会核实公开仓库并写入个人资料。提交该文件后，网站每天核对仓库上次推送时间。超过六个自然月会标红，未关联的简历保留“待关联”。</p>
     </section>

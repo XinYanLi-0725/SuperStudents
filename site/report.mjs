@@ -1,4 +1,4 @@
-import {monthEnd, weekOf} from './calendar.mjs';
+import {monthEnd, weekOf, weekdayIndex} from './calendar.mjs';
 
 const symbols = {'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'};
 export const esc = value => String(value).replace(/[&<>"']/g, ch => symbols[ch]);
@@ -15,6 +15,14 @@ export function sourceLabel(source) {
 export function monthDays(month) {
   const last = Number(monthEnd(month).slice(-2));
   return Array.from({length: last}, (_,i)=>month + '-' + String(i+1).padStart(2,'0'));
+}
+
+// Place the first of the month under its own weekday, with no adjacent-month data.
+export function monthWeeks(month) {
+  const dates = monthDays(month);
+  const offset = weekdayIndex(dates[0]);
+  return Array.from({length:Math.ceil((offset + dates.length)/7)}, (_,week) =>
+    Array.from({length:7}, (_,column) => dates[week*7 + column - offset] ?? null));
 }
 
 // A weekly description can span several days. Only use explicitly dated

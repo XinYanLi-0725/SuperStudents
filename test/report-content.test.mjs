@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {activityByDay, monthDays, reportClipboard} from '../site/report.mjs';
+import {activityByDay, monthDays, monthWeeks, reportClipboard} from '../site/report.mjs';
 import {dayDetail, directory, memberPage} from '../site/views.mjs';
 import {validateReport} from '../scripts/data.mjs';
-import {emptyReport} from '../site/calendar.mjs';
+import {emptyReport, weekOf} from '../site/calendar.mjs';
 
 const sample = () => {
   const a={date:'2026-12-14',url:'https://github.com/org/demo/commit/'+'a'.repeat(40),title:'first'};
@@ -34,6 +34,40 @@ test('each month has exactly one cell per civil day including leap years',()=>{
     const html=directory(team,month+'-05').html;
     assert.equal(html.match(/class="day[ "]/g).length,count);
     assert.equal(html.match(/class="day future"/g).length,count-5);
+  }
+});
+
+test('the calendar keeps a row per Monday–Sunday week, including short first and last weeks',()=>{
+  for (const [month,n,firstColumn,lastColumn] of [
+    ['2027-02',4,0,6], ['2028-02',5,1,1], ['2026-12',5,1,3],
+    ['2026-11',6,6,0], ['2027-05',6,5,0]
+  ]) {
+    const weeks=monthWeeks(month);
+    assert.equal(weeks.length,n);
+    assert.equal(weeks[0].findIndex(Boolean),firstColumn);
+    assert.equal(weeks.at(-1).findLastIndex(Boolean),lastColumn);
+    assert.equal(weeks.flat().filter(Boolean).length,monthDays(month).length);
+    const team=[{...sample(), report:emptyReport(month)}];
+    const html=directory(team,month+'-05').html;
+    assert.equal(html.match(/class="calendar-week"/g).length,n);
+  }
+});
+
+test('every calendar date aligns with its actual weekday and report period over a full leap cycle',()=>{
+  for (let year=2024;year<=2051;year++) {
+    for (let i=1;i<=12;i++) {
+      const month=year+'-'+String(i).padStart(2,'0');
+      const weeks=monthWeeks(month);
+      assert.deepEqual(weeks.flat().filter(Boolean),monthDays(month));
+      for (const week of weeks) {
+        assert.equal(week.length,7);
+        const days=week.filter(Boolean);
+        assert.deepEqual(weekOf(days[0]),{start:days[0],end:days.at(-1)});
+        week.forEach((date,index)=>{
+          if(date) assert.equal(new Date(date+'T00:00:00Z').getUTCDay(),(index+1)%7);
+        });
+      }
+    }
   }
 });
 
