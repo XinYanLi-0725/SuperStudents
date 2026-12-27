@@ -1,19 +1,26 @@
 ---
 name: student-report
-description: 在 SuperStudents 中识别成员，用本人授权的公开和私有 GitHub 贡献及笔记整理每日记录、周报和自然月月报，按项目提炼简历经历。用于成员拉取后同步、补录、生成报告或将月报成果写进简历。网站开发和只读查询不触发。
+description: 在 SuperStudents 中识别本人，用已授权的公开和私有贡献及笔记整理日报、周报、月报和简历草稿。适用于同步记录、检查周提醒、补写上周（含跨月归档）或提炼项目经历。网站开发和只读浏览不触发。
 ---
 
 # 更新本人工作记录
 
-先阅读 [AGENT.md](../../../AGENT.md)。从仓库根目录执行命令。以下 LOGIN 代表已确认的 GitHub 登录名。
+先阅读 [AGENT.md](../../../AGENT.md)。从仓库根目录执行命令。以下 LOGIN 代表已确认的 GitHub 登录名。只查提醒时直接运行 `node scripts/reminder.mjs` 并说明结果，到此为止，不运行身份查询或采集命令。
 
-1. 运行 `node scripts/report.mjs whoami`。无法识别时先确认本人身份，不按相似拼写推测。
+1. 运行 `node scripts/report.mjs whoami`。无法识别时先确认本人身份，不按相似拼写推测。整理上周时先看下方的“上周与跨月补记”。
 2. 运行 `node scripts/report.mjs draft LOGIN`。使用本人授权的 GitHub CLI 或本机 GH_TOKEN，查询个人公开和私有贡献。核对 `.local/LOGIN.sources.json` 的 `includePrivate`、`warnings`、`unrecorded`、`prStatus` 和按周归类的候选材料。无法读取私有仓库时告知本人缺口，接受本人提供的链接或材料。本人要求仅查公有仓库时使用 `--public-only`，要求离线时使用 `--offline`。
 3. 对公开和私有仓库都分析实际变化，选择与团队有关的工作。用 `privateTitles` 在本地理解私有任务，必要时在已授权范围内核对提交或 PR。私有贡献同样进入每日记录、周报和月报，附完整 commit 或 PR 链接。只复制 `sources` 中对应的规范条目到 `evidence`。私有链接保留 `"private": true`，标题固定为“私有仓库记录”，原始标题、代码和敏感信息不得进入公开文件。链接本身也会公开仓库名，提交前请本人确认。
 4. 编辑 `.local/LOGIN.draft.json`。按具体成果合并同类工作，保留当月已有周报和本人补充，明确区分在做、已验证和已合并。按北京时间把提交归到作者日期，PR 归到发起日期。跨月从 1 日重新计算。无证据时不补写进展。
-5. 运行 `node scripts/report.mjs save LOGIN`、`node scripts/check.mjs` 和 `node scripts/report.mjs review LOGIN`。检查 `git diff -- data/LOGIN/report.json`，有冲突时先合并有效修改。告诉本人本次覆盖的日期、拟公开的摘要、私有链接及待核实内容。
+5. 运行 `node scripts/report.mjs save LOGIN`、`node scripts/check.mjs --base HEAD` 和 `node scripts/report.mjs review LOGIN`。检查 `git diff -- data/LOGIN/report.json` 和 `git status --short -uall -- archive/`，有冲突时先合并有效修改。告诉本人本次覆盖的日期、拟公开的摘要、私有链接及待核实内容。公开的报告及链接会长期归档。
 6. 有月报时，按下方说明同步整理简历草稿，向本人展示建议和依据。只想整理简历时可直接从已有月报开始。
 7. **每次推送、每次开 PR 都须先经本人明确同意。** 展示此次差异、目标分支和操作范围。一次授权仅限列明的操作。追加提交、改动文件或目标、重试推送、下一次 PR 都要重新询问。未获同意只保留本地结果。
+
+## 上周与跨月补记
+
+- Codex Hook 发出的提示无需重复转述，不据此自动采集、改写或发布。检查提醒状态不联网、不写提醒标记。未匹配时请本人确认 GitHub 登录名。
+- 本人要求整理上周时，运行 `node scripts/reminder.mjs LOGIN`，按北京时间的上周一到周日核对 `missing`。先保留本人已写好的草稿。没有缺项就说明已记录的日期。本人明确要求更新已有内容时按实际范围处理。
+- 上周属于当月的日期沿用正常流程。使用该段的真实周起点，合并进当月月报，保留本周一句话。跨月时分别处理两段，勿把上月内容带入当月。
+- 上周属于上月且尚未填写的日期，在 `draft`、`save`、`review` 三个命令后都加 `--supplement`。按输出路径编辑独立草稿 `.local/LOGIN.YYYY-MM-DD.draft.json`，只写该段的一份周报、每日记录及证据，保留 `monthly: null`。补记按起始日期另存到对应的归档目录，不能替换原有月报和快照。权限、核对和发布流程与正常报告相同。
 
 ## 把月报写进简历
 

@@ -285,6 +285,10 @@ h2 { gap: 10px; }
 .cv-meta a { font-weight: 560; color: var(--text); overflow-wrap: anywhere; }
 .guide h2 > .icon { color: var(--accent); }
 .guide section > * + * { margin-top: 15px; }
+.guide details summary { width: fit-content; font-size: 13px; font-weight: 570; color: var(--accent); }
+.guide details summary::before { content: '＋'; margin-right: 5px; }
+.guide details[open] summary::before { content: '−'; }
+.guide details > * + * { margin-top: 12px; }
 .snippet { gap: 18px; padding: 14px 13px 14px 18px; background: var(--tint); border: 1px solid var(--line); border-radius: 10px; }
 .snippet pre { white-space: pre-wrap; font-size: 13px; line-height: 1.8; overflow-wrap: anywhere; min-width: 0; }
 .snippet code { font-family: ui-monospace, "Cascadia Mono", Consolas, "Microsoft YaHei", monospace; }

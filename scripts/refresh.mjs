@@ -1,7 +1,8 @@
 import {pathToFileURL} from 'node:url';
 import {file, read, team, write, validateProfile} from './data.mjs';
-import {today, currentReport} from '../site/calendar.mjs';
+import {today, monthOf, currentReport} from '../site/calendar.mjs';
 import {github} from './github.mjs';
+import {archiveReport} from './archive.mjs';
 
 export async function updateResume(resume, request = github) {
   if (!resume) return null;
@@ -20,11 +21,16 @@ export async function updateResume(resume, request = github) {
 }
 
 export async function refresh(day = today()) {
-  for (const {login, report, resume, id} of team(day)) {
+  const members=team(day);
+  // Finish all snapshots before clearing even one member's active record.
+  for (const {login,report} of members) {
+    if (report.month!==monthOf(day)) archiveReport(login,report,day);
+  }
+  for (const {login, report, resume, id} of members) {
     const current = currentReport(report, day);
     if (current !== report) {
       write(file('data', login, 'report.json'), current);
-      console.log(login, '清空上月工作，进入', current.month);
+      console.log(login, report.month, '已归档，进入', current.month);
     }
     if (!resume) continue;
     const profile = {login, id, resume: await updateResume(resume)};

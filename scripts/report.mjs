@@ -3,11 +3,12 @@ import {existsSync, unlinkSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 import {pathToFileURL} from 'node:url';
-import {today, monthOf, weekOf, currentReport} from '../site/calendar.mjs';
+import {today, monthOf, weekOf, previousWeek, currentReport, emptyReport} from '../site/calendar.mjs';
 import {file, read, write, roster, validateReport} from './data.mjs';
 import {authenticatedLogin, collect, ghUser} from './github.mjs';
+import {archiveReport} from './archive.mjs';
 
-function gitSetting(key, local = false) {
+export function gitSetting(key, local = false) {
   try {
     return execFileSync('git', ['config', ...(local ? ['--local'] : []), '--get', key], {
       cwd: file(), encoding: 'utf8', stdio: ['ignore','pipe','ignore']
@@ -25,12 +26,14 @@ export function identify(explicit, members = roster(), config = gitSetting, gith
   return match(config('user.name'));
 }
 const fingerprint = report => createHash('sha256').update(JSON.stringify(report)).digest('hex');
-function paths(login) {
+function paths(login, supplement='') {
+  const stem=login+(supplement?'.'+supplement:'');
   return {
-    report: file('data', login, 'report.json'),
-    draft: file('.local', login + '.draft.json'),
-    base: file('.local', login + '.base.json'),
-    sources: file('.local', login + '.sources.json')
+    report: supplement ? file('archive',monthOf(supplement),login,supplement+'.json') : file('data', login, 'report.json'),
+    archive: file('archive'),
+    draft: file('.local', stem + '.draft.json'),
+    base: file('.local', stem + '.base.json'),
+    sources: file('.local', stem + '.sources.json')
   };
 }
 
@@ -63,6 +66,15 @@ export function save(login, instant = new Date(), files = paths(login)) {
   const changed = !isDeepStrictEqual(previous, next);
   if (changed && next.monthly) next.updatedAt = instant.toISOString();
   validateReport(next, day);
+  checkPrivateSources(next,files);
+  if (old.month !== month) archiveReport(login,old,day,files.archive);
+  if (changed) write(files.report, next);
+  unlinkSync(files.draft);
+  unlinkSync(files.base);
+  return changed;
+}
+
+function checkPrivateSources(next,files) {
   if (files.sources && existsSync(files.sources)) {
     const candidates = read(files.sources);
     const restricted = new Set(Object.values(candidates.sources).filter(s=>s.private).map(s=>s.url.toLowerCase()));
@@ -72,10 +84,34 @@ export function save(login, instant = new Date(), files = paths(login)) {
       }
     }
   }
-  if (changed) write(files.report, next);
+}
+
+function supplementTarget(login, day) {
+  const period=previousWeek(day).find(part=>monthOf(part.start)<monthOf(day));
+  if (!period) throw new Error('上周都在当月，请更新正常周报');
+  const {start}=period;
+  const originals=[paths(login).report,file('archive',monthOf(start),login,'report.json')];
+  for (const path of originals) {
+    if (existsSync(path) && read(path).weeks.some(week=>week.start===start)) {
+      throw new Error('该周已有记录，无需补记');
+    }
+  }
+  return period;
+}
+
+function draftSupplement(files,start) {
+  if (existsSync(files.report)) throw new Error('这周已经补记过了');
+  if (!existsSync(files.draft)) write(files.draft,emptyReport(monthOf(start)));
+  return files.draft;
+}
+
+function saveSupplement(login, files, day, start) {
+  const report=read(files.draft);
+  validateReport(report,day,start);
+  checkPrivateSources(report,files);
+  archiveReport(login,report,day,files.archive,start);
   unlinkSync(files.draft);
-  unlinkSync(files.base);
-  return changed;
+  return true;
 }
 
 async function main() {
@@ -89,17 +125,19 @@ async function main() {
     }
     throw new Error('未找到对应成员，请指定 GitHub 登录名');
   }
-  const day = today(), files = paths(login);
+  const day = today();
+  const period=args.includes('--supplement') ? supplementTarget(login,day) : null;
+  const files = paths(login,period?.start);
   if (command === 'whoami') {
     console.log(login);
   } else if (command === 'draft') {
-    const path = draft(login, day);
-    console.log(login, day, weekOf(day), '草稿', path);
+    const path = period ? draftSupplement(files,period.start) : draft(login,day,files);
+    console.log(login, day, period || weekOf(day), '草稿', path);
     if (existsSync(files.sources)) unlinkSync(files.sources);
     if (!args.includes('--offline')) {
       const publicOnly=args.includes('--public-only');
       const account=publicOnly ? '' : await authenticatedLogin();
-      const data = await collect(login, day, undefined, read(path).evidence, account);
+      const data = await collect(login, period?.end || day, undefined, read(path).evidence, account, period?.start);
       write(files.sources, data);
       console.log('本地候选材料', files.sources, '尚未引用', data.unrecorded.length, '条');
       if (data.includePrivate) console.log('已尝试查询本人的私有贡献，仅保存在本地，公开链接前须逐次确认。');
@@ -107,12 +145,13 @@ async function main() {
       for (const note of data.warnings) console.warn(note);
     }
   } else if (command === 'save') {
-    console.log(login, save(login) ? '已保存到 ' + files.report : '没有内容变化');
+    const changed = period ? saveSupplement(login,files,day,period.start) : save(login);
+    console.log(login, changed ? '已保存到 ' + files.report : '没有内容变化');
   } else if (command === 'review') {
     const report=read(files.report);
-    validateReport(report,day);
+    validateReport(report,day,period?.start);
     console.log('本地核对 · 待公开的报告内容和链接');
-    console.log(login,report.month,report.monthly?.summary || '无月报');
+    console.log(login,report.month,report.monthly?.summary || (period?'归档补记':'无月报'));
     for (const item of report.monthly?.items || []) console.log('-',item.text);
     for (const block of report.weeks) {
       console.log(block.start,block.summary);
@@ -124,7 +163,7 @@ async function main() {
     }
     console.log('每次推送和创建 PR 前，都要请本人明确同意本次具体内容。');
   } else {
-    throw new Error('用法 node scripts/report.mjs whoami | draft [登录名] [--offline|--public-only] | save [登录名] | review [登录名]');
+    throw new Error('用法 node scripts/report.mjs whoami | draft [登录名] [--offline|--public-only] | save [登录名] | review [登录名]，归档补记另加 --supplement');
   }
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

@@ -201,7 +201,7 @@ document.addEventListener('keydown',e=>{
 });
 for(const event of ['resize','scroll']) window.addEventListener(event,()=>{hint.hidden=true;},{passive:true});
 render();
-if (['#month','#resume','#week'].includes(location.hash)) {
+if (['#month','#resume','#week','#reminders','#archive'].includes(location.hash)) {
   requestAnimationFrame(()=>select(location.hash)?.scrollIntoView());
 }
 function checkDate() { if (today()!==day) render(); }
