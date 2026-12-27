@@ -37,7 +37,7 @@ const cleanTitle = text => [...text.split('\n')[0].replace(/[\p{Cc}\p{Cf}\p{Zl}\
   .trim()].slice(0, 240).join('') || 'GitHub';
 const same = (a, b) => a?.toLowerCase() === b.toLowerCase();
 
-export async function collect(login, day = today(), request = github) {
+export async function collect(login, day = today(), request = github, existing = {}) {
   const month = monthOf(day), from = shift(month + '-01', -1);
   const rows = new Map(), warnings = [], pulls = [];
   const mine = (author, when) => same(author?.login, login) && monthOf(when) === month && when <= day;
@@ -100,13 +100,19 @@ export async function collect(login, day = today(), request = github) {
       warnings.push(repo + '#' + number + ' 提交列表不完整，' + error.message);
     }
   }
-  const sources = {}, notes = {}, weeks = {};
+  // A member may already have assigned a different short ID to the same URL.
+  const byURL = new Map(Object.entries(existing).map(([key, item])=>[item.url.toLowerCase(),key]));
+  const sources = Object.create(null), notes = Object.create(null), weeks = {}, unrecorded = [];
   for (const {key, state, date, title, url} of [...rows.values()].sort((a,b) => b.date.localeCompare(a.date))) {
-    let id = key, n = 1;
-    while (Object.hasOwn(sources, id)) id = key + '-' + (++n);
+    let id = byURL.get(url.toLowerCase()), n = 1;
+    if (!id) {
+      id = key;
+      while (Object.hasOwn(sources,id) || Object.hasOwn(existing,id)) id = key + '-' + (++n);
+      unrecorded.push(id);
+    }
     sources[id] = {date, title, url};
     if (state) notes[id] = state;
     (weeks[weekOf(date).start] ??= []).push(id);
   }
-  return {login, day, month, currentWeek: weekOf(day), warnings: [...new Set(warnings)], weeks, prStatus: notes, sources};
+  return {login, day, month, currentWeek: weekOf(day), warnings: [...new Set(warnings)], weeks, prStatus: notes, unrecorded, sources};
 }

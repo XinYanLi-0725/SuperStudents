@@ -88,9 +88,9 @@ async function main() {
     console.log(login, day, weekOf(day), '草稿', path);
     if (existsSync(files.sources)) unlinkSync(files.sources);
     if (!args.includes('--offline')) {
-      const data = await collect(login, day);
+      const data = await collect(login, day, undefined, read(path).evidence);
       write(files.sources, data);
-      console.log('可选公开证据', files.sources, data.weeks);
+      console.log('可选公开证据', files.sources, '尚未引用', data.unrecorded.length, '条', data.weeks);
       for (const note of data.warnings) console.warn(note);
     }
   } else if (command === 'save') {

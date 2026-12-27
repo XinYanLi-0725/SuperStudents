@@ -1,6 +1,6 @@
 import raw from './data.mjs';
 import {currentReport, today, resumeState} from './calendar.mjs';
-import {header, footer, overview, directory, memberPage, resumes, guide, icon} from './views.mjs';
+import {header, footer, overview, directory, memberPage, resumes, guide, icon, dateRange} from './views.mjs';
 
 const {route} = document.body.dataset;
 const select = selector => document.querySelector(selector);
@@ -28,6 +28,7 @@ function initDirectory(team) {
   function update() {
     const {html,count} = directory(team, day, state);
     select('#list').innerHTML = html;
+    select('#date-range').textContent = dateRange(day, state.mode);
     select('#count').textContent = '找到 ' + count + ' 位成员';
     for (const button of buttons) button.setAttribute('aria-pressed', button.dataset.mode === state.mode);
     search.value = state.query;

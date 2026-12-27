@@ -37,6 +37,18 @@ test('collect filters by author and month, skips merges, includes public PR work
   assert.deepEqual(output.weeks['2026-12-01'],['aaaaaaaa']);
   assert.equal(output.weeks['2026-12-21'].length,2);
 });
+test('collection reuses existing evidence keys and does not overwrite short hash collisions',async()=>{
+  const existing = {pr13:{url:pr.html_url},aaaaaaaa:{url:'https://github.com/org/other/commit/'+'a'.repeat(40)}};
+  const output = await collect('Student',day,async path=>{
+    if(path.includes('/search/commits'))return results(commit('a',day));
+    if(path.includes('/search/issues'))return results(pr);
+    return [];
+  },existing);
+  assert.equal(output.sources.pr13.url,pr.html_url);
+  assert.equal(output.prStatus.pr13,'open');
+  assert.deepEqual(output.unrecorded,['aaaaaaaa-2']);
+  assert.ok(!Object.hasOwn(output.sources,'aaaaaaaa'));
+});
 test('partial reads are reported as incomplete, not silent empty results',async()=>{
   const output=await collect('Student',day,async path=>{
     if(path.includes('/search/commits'))return {...results(),incomplete_results:true};

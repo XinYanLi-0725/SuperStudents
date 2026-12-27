@@ -1,9 +1,10 @@
-import {cpSync, mkdirSync, rmSync, writeFileSync} from 'node:fs';
+import {mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 import {file, team} from './data.mjs';
 import {currentReport, today} from '../site/calendar.mjs';
 
-function html(route, title, members) {
+function html(route, title, members, version) {
   const base = route ? '../'.repeat(route.split('/').length) : './';
   const links = members.map(m => '<a href="' + base + 'members/' + m.login + '/">' + m.login + '</a>').join(' · ');
   return `<!doctype html>
@@ -16,13 +17,13 @@ function html(route, title, members) {
   <meta name="referrer" content="no-referrer">
   <title>${title} · SuperStudents</title>
   <meta name="description" content="IntelliStream 团队的本周工作、当月进展、GitHub 提交和简历状态。">
-  <link rel="icon" href="${base}static/mark.svg" type="image/svg+xml">
-  <script src="${base}static/theme.js"></script>
-  <link rel="stylesheet" href="${base}static/style.css">
-  <link rel="modulepreload" href="${base}static/data.mjs">
-  <link rel="modulepreload" href="${base}static/calendar.mjs">
-  <link rel="modulepreload" href="${base}static/views.mjs">
-  <script type="module" src="${base}static/app.mjs"></script>
+  <link rel="icon" href="${base}static/mark.svg${version}" type="image/svg+xml">
+  <script src="${base}static/theme.js${version}"></script>
+  <link rel="stylesheet" href="${base}static/style.css${version}">
+  <link rel="modulepreload" href="${base}static/data.mjs${version}">
+  <link rel="modulepreload" href="${base}static/calendar.mjs${version}">
+  <link rel="modulepreload" href="${base}static/views.mjs${version}">
+  <script type="module" src="${base}static/app.mjs${version}"></script>
 </head>
 <body data-route="${route}" data-base="${base}">
   <a class="skip-link" href="#main">跳到主要内容</a>
@@ -37,17 +38,38 @@ function html(route, title, members) {
 </html>\n`;
 }
 
+// Pages and the lab CDN cache HTML and assets for different lengths of time.
+// Keep the previous URLs usable while giving a new build a consistent cache key.
+function writeAssets(members) {
+  const data = 'export default ' + JSON.stringify(members) + ';\n';
+  const digest = createHash('sha256').update(data);
+  const assets = readdirSync(file('site')).sort().map(name => {
+    const content = readFileSync(file('site',name));
+    digest.update(name).update(content);
+    return [name, content];
+  });
+  const version = '?v=' + digest.digest('hex').slice(0,12);
+  mkdirSync(file('dist','static'),{recursive:true});
+  for (const [name,content] of assets) {
+    const output = name.endsWith('.mjs')
+      ? content.toString().replace(/(\bfrom\s+['"]\.\/[\w.-]+\.mjs)(?=['"])/g,'$1' + version)
+      : content;
+    writeFileSync(file('dist','static',name),output);
+  }
+  writeFileSync(file('dist','static','data.mjs'),data);
+  return version;
+}
+
 export function build(day = today()) {
   const members = team(day).map(m => ({...m, report: currentReport(m.report, day)}));
   const out = file('dist');
   rmSync(out, {recursive: true, force: true});
-  cpSync(file('site'), file('dist', 'static'), {recursive: true});
-  writeFileSync(file('dist', 'static', 'data.mjs'), 'export default ' + JSON.stringify(members) + ';\n');
+  const version = writeAssets(members);
   const routes = [['','团队概览'], ['resumes','简历状态'], ['guide','使用指南'],
     ...members.map(m => ['members/' + m.login, m.login + ' 的工作记录'])];
   for (const [route, title] of routes) {
     mkdirSync(file('dist', route), {recursive:true});
-    writeFileSync(file('dist', route, 'index.html'), html(route, title, members));
+    writeFileSync(file('dist', route, 'index.html'), html(route, title, members, version));
   }
   writeFileSync(file('dist', '.nojekyll'), '');
   console.log('dist · ' + routes.length + ' 个页面 · ' + day);

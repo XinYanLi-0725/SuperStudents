@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {memberPage, overviewData, directory, resumes} from '../site/views.mjs';
+import {memberPage, overviewData, directory, resumes, dateRange} from '../site/views.mjs';
 import {emptyReport, currentReport} from '../site/calendar.mjs';
 
 const report = emptyReport('2026-12');
@@ -10,6 +10,12 @@ report.monthly=block;
 report.evidence={abc:{date:'2026-12-26',title:'<img src=x>',url:'https://github.com/org/repo/commit/'+'a'.repeat(40)}};
 const m={login:'Student',id:1,resume:null,report};
 const day='2026-12-27';
+test('the overview labels the selected period and clips a cross-month week',()=>{
+  assert.equal(dateRange(day,'week'),'2026年12月21日 – 12月27日');
+  assert.equal(dateRange(day,'month'),'2026年12月1日 – 12月27日');
+  assert.equal(dateRange('2026-12-31','week'),'2026年12月28日 – 12月31日');
+  assert.equal(dateRange('2027-01-01','month'),'2027年1月1日');
+});
 test('current week precedes month, followed by collapsed previous weeks, newest first',()=>{
   const html=memberPage(m,day);
   const offsets=['id="week"','id="month"','id="history-title"','12.14','12.07'].map(s=>html.indexOf(s));

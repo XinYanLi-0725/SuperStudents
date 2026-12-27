@@ -2,10 +2,11 @@ import {weekOf, elapsedWeeks, today, resumeState, shift} from './calendar.mjs';
 
 export const repo = 'https://github.com/intellistream/SuperStudents';
 const base = typeof document === 'undefined' ? './' : document.body.dataset.base;
+const version = new URL(import.meta.url).search;
 const symbols = {'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'};
 const esc = value => String(value).replace(/[&<>"']/g, ch => symbols[ch]);
 export const icon = (name, size = 18) =>
-  `<svg class="icon" width="${size}" height="${size}" aria-hidden="true"><use href="${base}static/icons.svg#${name}"/></svg>`;
+  `<svg class="icon" width="${size}" height="${size}" aria-hidden="true"><use href="${base}static/icons.svg${version}#${name}"/></svg>`;
 const external = (url, label, cls = '', title = '') =>
   `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer"${title ? ' title="' + esc(title) + '"' : ''}>${label}</a>`;
 const memberUrl = m => base + 'members/' + m.login + '/';
@@ -26,7 +27,7 @@ export function header(route, overdue) {
       ${icon(name,17)}${label}${badge}</a>`;
   };
   return `<div class="wrap nav-wrap">
-    <a class="brand" href="${base}"><img src="${base}static/mark.svg" width="36" height="36" alt="">SuperStudents</a>
+    <a class="brand" href="${base}"><img src="${base}static/mark.svg${version}" width="36" height="36" alt="">SuperStudents</a>
     <nav aria-label="主导航">${nav('','LayoutDashboard','团队概览')}${nav('resumes','FileUser','简历状态')}${nav('guide','BookOpen','使用指南')}</nav>
     <div class="nav-tools">
       ${external(repo, icon('Github',20) + '<span>GitHub</span>' + icon('ArrowUpRight',14), 'repo-link','打开项目仓库')}
@@ -74,15 +75,19 @@ export function overviewData(team, day, monthly = false) {
   }).sort((a,b) => Number(!!b.block) - Number(!!a.block));
 }
 
-function banner(team, day) {
+export function dateRange(day, mode) {
+  const span = mode === 'month' ? {start: day.slice(0,8)+'01', end: day} : weekOf(day);
+  return day.slice(0,4)+'年'+weekLabel(span);
+}
+function banner(team, day, mode) {
   const week = overviewData(team, day);
   const month = overviewData(team, day, true);
   const total = rows => new Set(rows.flatMap(row => row.commits.map(c=>c.url))).size;
   const stat = (symbol, title, value) => `<div class="stat"><div>${icon(symbol,16)}${title}</div><strong>${value}</strong></div>`;
   return `<section class="banner" aria-labelledby="headline">
-    <img class="flight" src="${base}static/flight.svg" alt="">
+    <img class="flight" src="${base}static/flight.svg${version}" alt="">
     <div class="hero-head"><h1 id="headline">团队概览</h1>
-      <span class="range">${icon('CalendarDays',16)}${day.slice(0,4)}年${weekLabel(weekOf(day))}</span>
+      <span class="range">${icon('CalendarDays',16)}<span id="date-range">${dateRange(day,mode)}</span></span>
     </div>
     <div class="metrics">
       ${stat('UsersRound','团队成员',team.length)}
@@ -95,7 +100,7 @@ function banner(team, day) {
 
 export function overview(team, day, mode) {
   const tab = (id, label) => `<button data-mode="${id}" aria-pressed="${mode===id}">${label}</button>`;
-  return banner(team, day) + `<section class="directory" aria-label="成员动态">
+  return banner(team, day, mode) + `<section class="directory" aria-label="成员动态">
     <div class="toolbar">
       <div class="tabs" role="group" aria-label="工作周期">${tab('week','本周工作')}${tab('month','本月工作')}</div>
       <div class="controls">
