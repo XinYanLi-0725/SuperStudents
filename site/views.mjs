@@ -1,4 +1,4 @@
-import {weekOf, weekdayIndex, monthOf, today, resumeState} from './calendar.mjs';
+import {weekOf, weekdayIndex, monthOf, previousMonth, today, resumeState} from './calendar.mjs';
 import {activityByDay, monthWeeks, dayLong, monthLong, weekLabel, asRepo, esc, isCommit, sourceLabel, reportItems} from './report.mjs';
 
 export const repo = 'https://github.com/intellistream/SuperStudents';
@@ -197,11 +197,11 @@ function copyButton(key,compact=false) {
   return `<button class="copy-report${compact ? ' compact' : ''}" data-report="${key}"
     aria-label="${accessible}" title="${accessible}（含全部链接）">${icon('Copy',15)}<span>${label}</span></button>`;
 }
-function section(m, day, monthly) {
+function section(m, day, monthly, archived=false) {
   const week = weekOf(day), id = monthly ? 'month' : 'week';
   const block = monthly ? m.report.monthly : m.report.weeks.find(w => w.start === week.start);
-  const label = monthly ? '本月工作' : '本周工作';
-  const period = monthly ? monthLong(day) : weekLabel(week);
+  const label = archived ? '上月工作' : monthly ? '本月工作' : '本周工作';
+  const period = monthly ? monthLong(m.report.month) : weekLabel(week);
   const empty = `<div class="blank">${icon('NotebookPen',20)}<p>${label}待更新</p><a href="${base}guide/">填写指南 ${icon('ArrowRight',14)}</a></div>`;
   return `<section class="panel report ${id}" id="${id}" aria-labelledby="${id}-title">
     <div class="section-top"><h2 id="${id}-title"><span class="tile">${icon(monthly?'CalendarRange':'CalendarCheck',19)}</span>${label}</h2>
@@ -211,14 +211,14 @@ function section(m, day, monthly) {
   </section>`;
 }
 
-function history(m,day) {
+function history(m,day,archived=false) {
   const weeks = m.report.weeks.filter(w=>w.start<weekOf(day).start).sort((a,b)=>b.start.localeCompare(a.start));
   const list = weeks.map(w=>`<div class="past-row"><details class="previous">
     <summary><span class="past-range">${dayShort(w.start)} – ${dayShort(weekOf(w.start).end)}</span>
-      <span>${esc(w.summary)}</span>${icon('ChevronDown',18)}</summary>
+      <span>${w.supplement?'补记 · ':''}${esc(w.summary)}</span>${icon('ChevronDown',18)}</summary>
     ${workItems(w,m.report)}</details>${copyButton(w.start,true)}</div>`).join('');
   return `<section class="panel archive" aria-labelledby="history-title">
-    <div class="section-top"><h2 id="history-title"><span class="tile">${icon('History',19)}</span>本月往期周报</h2>
+    <div class="section-top"><h2 id="history-title"><span class="tile">${icon('History',19)}</span>${archived?'上月周报':'本月往期周报'}</h2>
       ${weeks.length>1 ? '<button id="toggle-all">全部展开</button>' : ''}</div>
     ${list || '<p class="no-past">本月还没有往期周报。</p>'}
   </section>`;
@@ -238,10 +238,32 @@ function resumeDate(m,day) {
     (r.unavailable ? ' · 暂时无法核实' : '') + '</span>';
 }
 
-export function memberPage(m, day) {
+function previousPage(m, day, unavailable) {
+  const {report}=m;
+  const entries=[...activityByDay(report,day).values()].reverse();
+  if (unavailable || (!report.monthly && !report.weeks.length && !entries.length)) {
+    const title=unavailable ? '这个月份不在最近两个月内' : monthLong(report.month)+'还没有工作记录';
+    return `<section class="panel report empty-snapshot"><h2>${icon('History',20)}${title}</h2>
+      <p>个人页可以翻看本月和上月。更早的记录保存在${external(repo+'/tree/main/archive','仓库归档 '+icon('ArrowUpRight',14),'text-link')}。</p></section>`;
+  }
+  const days=entries.map(({date,note,links})=>`<li><time datetime="${date}">${dayLong(date)}</time>
+    <div>${note?'<p>'+esc(note)+'</p>':''}${links.length?`<details class="work-links"><summary>${links.length} 条链接 ${icon('ChevronDown',13)}</summary>${sourceList(links)}</details>`:''}</div></li>`).join('');
+  return (report.monthly?section(m,day,true,true):'') +
+    (report.weeks.length?history(m,day,true):'') +
+    (days?`<section class="panel report"><h2><span class="tile">${icon('CalendarDays',19)}</span>每日记录</h2><ul class="snapshot-days">${days}</ul></section>`:'');
+}
+
+export function memberPage(m, day, view='current') {
   const hasResume = m.resume !== null;
+  const previous=previousMonth(day);
   return `<div class="reading">
-    <a class="back" href="${base}">${icon('ArrowLeft',16)}团队概览</a>
+    <div class="member-tools">
+      <a class="back" href="${base}">${icon('ArrowLeft',16)}团队概览</a>
+      <div class="month-switch" role="group" aria-label="选择报告月份">
+        <a href="${memberUrl(m)}" ${view==='current'?'aria-current="page"':''}>本月</a>
+        <a href="${memberUrl(m)}?month=${previous}" ${view==='snapshot'?'aria-current="page"':''}>${icon('History',15)}上月快照<span> · ${Number(previous.slice(-2))} 月</span></a>
+      </div>
+    </div>
     <section class="panel profile">
       <div class="who">${avatar(m,true)}<div><h1>${esc(m.login)}</h1>${github(m)}</div></div>
       <div class="profile-cv">
@@ -249,7 +271,7 @@ export function memberPage(m, day) {
         ${hasResume ? '<div>'+external('https://github.com/'+m.resume.repo,esc(m.resume.repo)+icon('ArrowUpRight',13))+'</div><div>'+resumeDate(m,day)+'</div>' : ''}
       </div>
     </section>
-    ${section(m, day, false)}${section(m, day, true)}${history(m,day)}
+    ${view==='current'?section(m,day,false)+section(m,day,true)+history(m,day):previousPage(m,day,view==='unavailable')}
   </div>`;
 }
 
@@ -289,36 +311,40 @@ export function guide(team, requested) {
       ${snippet('git config --local superstudents.login '+ login)}
     </section>
     <section class="panel" id="reminders">
-      <h2>${icon('CalendarCheck',21)}每周提醒一次</h2>
+      <h2>${icon('CalendarCheck',21)}周报和简历提醒</h2>
       <p>每周第一次在 SuperStudents 开始、恢复会话或继续发消息时，Codex 会在本地检查上周一到周日的记录。写过的周报和已有完整草稿会跳过。跨月时只提醒缺少的那几天。</p>
       <p>请先在上方设置本人的 GitHub 登录名。在 Codex 中信任这个项目，核对并允许仓库的两个 Hook。可以在 Codex CLI 输入 <code>/hooks</code> 查看。只打开其他项目不会触发提醒。</p>
       ${snippet('请用 $student-report 帮我整理上周的工作，保留我写过的内容。')}
-      <p>提醒只读取本地记录。每份仓库副本单独记录提醒状态，不会自动查询 GitHub 或提交报告。</p>
-      <details><summary>检查或关闭周提醒</summary>
+      <p>简历每月最多提醒一次。第一次可以从已有记录起草，有了草稿或关联了简历，就在上月有成果或简历超过半年未更新时提醒回顾。周报写完也能收到简历提醒。</p>
+      <p>每份仓库副本单独记录提醒状态。提醒只检查本地文件，不会自动查询 GitHub、上传简历或提交报告。</p>
+      <details><summary>检查或关闭提醒</summary>
         <p>在仓库里运行下面的命令查看缺少的日期，不会消耗本周提醒。</p>
         ${snippet('node scripts/reminder.mjs')}
-        <p>可以单独关闭提醒，需要恢复时把 false 换成 true。</p>
+        <p>只关简历提醒用第一条，关闭全部提醒用第二条。恢复时把 false 换成 true。</p>
+        ${snippet('git config --local superstudents.resumeReminders false')}
         ${snippet('git config --local superstudents.reminders false')}
       </details>
     </section>
     <section class="panel">
       <h2>${icon('NotebookPen',21)}更新工作记录</h2>
       <p>AI 会核对本人的公开和已授权私有贡献，整理每日记录、周报与月报。用本人账号登录 GitHub CLI 或在本机设置 GH_TOKEN，才能自动查询有权访问的私有仓库。也可以直接告诉 AI 要补充哪些工作。</p>
+      <p>没有提交也能记。读过一篇论文、复现实验，或在讨论中推翻了一个假设，都可以告诉 Agent 具体日期、做法和结论。它会把你选中的文字写进日历、周报和月报。</p>
       ${snippet('请用 $student-report 整理我的周报和月报，附上对应的提交链接，再帮我提炼值得写进简历的项目经历。')}
-      <p>网站和 PR 公开可见。私有仓库链接仍需权限才能打开，但网址会显示仓库名。请核对准备公开的文字和链接。每次推送和创建 PR 都需要你明确同意，后续追加也要重新确认。</p>
+      <p>发布前，在本地对照原文和拟公开的摘要。核对内部名称、数字和联系方式。私有链接仍需权限才能打开，网址会公开组织名、仓库名和提交标识。你可以逐条保留链接、只留概括、改写或不公开。每次推送和创建 PR 都需要你明确同意，后续追加也要重新确认。</p>
       <p>首页的月历每周一行，从周一排到周日。点绿色日期看当天记录，点姓名看周报和月报，姓名下方是同学的 GitHub 主页。复制报告时，折叠的链接也会一起复制。</p>
       ${external(repo+'/blob/main/AGENT.md','查看 AI 记录规则 '+icon('ArrowUpRight',15),'text-link')}
     </section>
     <section class="panel" id="archive">
       <h2>${icon('History',21)}翻阅往月记录</h2>
-      <p>按北京时间，每周一开始新一周，每月 1 日网站切到新月份。月初第一次刷新或保存时，上月的报告会先归档到仓库，按月份和成员姓名查找。补写的上周记录按日期单独保存。</p>
+      <p>按北京时间，每周一开始新一周，每月 1 日切换月份。打开个人页，点「上月快照」就能查看上个月的月报、周报和每日记录，也可以复制报告。跨月补写的周报会标记为补记。更早的月份可以在仓库按月份和 GitHub 用户名查找。</p>
       <p>归档会长期公开，包含已发布的私有仓库链接。私有仓库的原始标题、个人草稿、提醒状态和简历素材都留在本地。</p>
       ${external(repo+'/tree/main/archive','打开工作归档 '+icon('ArrowUpRight',15),'text-link')}
     </section>
     <section class="panel" id="resume">
       <h2>${icon('FileUser',21)}把成果写进简历</h2>
-      <p>整理月报时，Agent 会把你解决的问题、做法和已验证的结果写成简历草稿。同一项目有了新进展，就更新原来那段经历。草稿只保存在本机，确认文字和目标文件后才会写进你的简历。</p>
-      <p>还没关联简历也能整理草稿。要在个人页展示简历，请把下面的用户名、公开仓库和简历网址换成自己的。省略网址时默认打开仓库首页。</p>
+      <p>保存报告后，Agent 可以从你做过的项目整理出第一份文字稿。用${external('https://github.com/intellistream/ResumeTemplate','课题组简历模板 '+icon('ArrowUpRight',14),'text-link')}排成一页中文 PDF。原始笔记和私有链接不会带入，已有简历会保留，新增成果由你决定怎么写。</p>
+      ${snippet('请用 $student-resume 根据我已记录的工作生成一份本地简历初稿，给我看 PDF 和可以继续编辑的源码。')}
+      <p>初稿只在本地保存。要在个人页展示简历，请先确认自己的公开简历和仓库，再让 Agent 关联它们。不要填写公共模板地址。省略网址时默认打开仓库首页。</p>
       ${snippet('node scripts/refresh.mjs resume '+login+' owner/repo https://example.org/cv')}
       <p>命令会核实公开仓库并写入个人资料。提交该文件后，网站每天核对仓库上次推送时间。超过六个自然月会标红，未关联的简历保留“待关联”。</p>
     </section>

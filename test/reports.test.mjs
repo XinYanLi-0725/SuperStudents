@@ -5,6 +5,7 @@ import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {read, write, validateProfile, validateReport} from '../scripts/data.mjs';
 import {draft,save,identify} from '../scripts/report.mjs';
+import {privacyReview} from '../scripts/privacy.mjs';
 import {emptyReport} from '../site/calendar.mjs';
 
 const day='2026-12-27', time = new Date(day+'T12:00:00Z');
@@ -59,7 +60,9 @@ test('report requires a short weekly sentence, dated evidence, unique valid keys
 test('profile accepts only an explicit public HTTPS target and owner/repository format', () => {
   const p={login:'member',id:1,resume:{repo:'org/cv',url:'https://example.org/cv',pushedAt:null}};
   validateProfile(p,'member');
-  for (const url of ['javascript:alert(1)','https://pass:secret@example.com/', 'file:///cv']) {
+  for (const url of ['javascript:alert(1)','https://pass:secret@example.com/', 'file:///cv',
+    'https://localhost:9000/file','https://example.org/resume?access_token=sample',
+    'https://lab.sage.org.ai/ResumeTemplate/', 'https://github.com/intellistream/ResumeTemplate']) {
     assert.throws(()=>validateProfile({...p,resume:{...p.resume,url}},'member'));
   }
   assert.throws(()=>validateProfile({...p,resume:{...p.resume,repo:'../secret'}},'member'));
@@ -110,6 +113,8 @@ test('save rejects stripping the private label from a known restricted URL', t=>
   assert.throws(()=>save('member',time,p),/私有链接标识/);
   report.evidence.r1=restricted;
   write(p.draft,report);
-  assert.equal(save('member',time,p),true);
+  assert.throws(()=>save('member',time,p),/逐项核对/);
+  const {digest}=privacyReview(report,read(p.sources));
+  assert.equal(save('member',time,p,digest),true);
   assert.ok(!JSON.stringify(read(p.report)).includes('local title'));
 });

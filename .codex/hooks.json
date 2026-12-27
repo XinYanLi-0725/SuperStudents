@@ -1,5 +1,5 @@
 {
-  "description": "SuperStudents 周报提醒。只核对本地上周记录，每周最多提醒一次。",
+  "description": "SuperStudents 本地提醒。上周缺项每周最多提醒一次，简历初稿或回顾每月最多提醒一次。",
   "hooks": {
     "SessionStart": [
       {

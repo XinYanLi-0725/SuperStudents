@@ -1,5 +1,5 @@
 import raw from './data.mjs';
-import {currentReport, today, resumeState} from './calendar.mjs';
+import {currentReport, memberPeriod, today, resumeState} from './calendar.mjs';
 import {dayLong, reportClipboard} from './report.mjs';
 import {header, footer, overview, directory, memberPage, resumes, guide, icon, dayDetail} from './views.mjs';
 
@@ -172,8 +172,11 @@ function render() {
     try { localStorage.setItem('superstudents-theme',html.dataset.theme); } catch { /* session only */ }
   });
   if (route.startsWith('members/')) {
-    const member=team.find(m=>m.login===route.split('/')[1]);
-    main.innerHTML=memberPage(member,day);
+    const source=raw.find(m=>m.login===route.split('/')[1]);
+    const snapshot=JSON.parse(select('#snapshot')?.textContent || 'null');
+    const {report,view}=memberPeriod(source.report,snapshot,day,new URLSearchParams(location.search).get('month'));
+    const member={...source,report};
+    main.innerHTML=memberPage(member,day,view);
     initHistory();
     initCopy(member);
   } else if (route==='resumes') {

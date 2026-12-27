@@ -210,7 +210,24 @@ input:not(:placeholder-shown) + kbd { display: none; }
 .section-top, h2, .tile, .blank,
 .cv-meta a, .profile-cv a, .snippet, .snippet button { display: flex; align-items: center; gap: 6px; }
 .back, .github-link { width: fit-content; color: var(--muted); font-size: 13px; font-weight: 510; }
-.back { margin-bottom: 19px; }
+.member-tools, .month-switch, .month-switch a { display: flex; align-items: center; }
+.member-tools { justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.month-switch { padding: 3px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); gap: 3px; }
+.month-switch a { gap: 5px; padding: 7px 13px; font-size: 13px; font-weight: 550; color: var(--muted); border-radius: 8px; }
+.month-switch a:hover { color: var(--accent); }
+.month-switch a[aria-current] { background: var(--accent-bg); color: var(--accent); font-weight: 660; }
+.empty-snapshot p { color: var(--muted); margin-top: 12px; line-height: 1.8; }
+.empty-snapshot a { margin-left: 3px; }
+.snapshot-days { margin: 18px 0 0; padding: 0; list-style: none; }
+.snapshot-days > li { display: grid; grid-template-columns: 85px minmax(0,1fr); border-top: 1px solid var(--line); padding: 16px 0; line-height: 1.8; font-size: 14px; overflow-wrap: anywhere; }
+.snapshot-days > li:last-child { padding-bottom: 0; }
+.snapshot-days time { color: var(--muted); }
+.snapshot-days .work-links summary { color: var(--accent); font-size: 13px; width: fit-content; }
+@media (max-width: 420px) {
+  .month-switch a { padding-inline: 9px; }
+  .month-switch span { display: none; }
+  .snapshot-days > li { grid-template-columns: 1fr; gap: 4px; }
+}
 .profile { justify-content: space-between; gap: 20px; padding: 28px 30px; background: linear-gradient(105deg, var(--hero-a), var(--surface) 75%); }
 .who { gap: 20px; min-width: 0; }
 .who h1 { font-size: 26px; letter-spacing: -.04em; margin-bottom: 8px; overflow-wrap: anywhere; }

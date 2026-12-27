@@ -2,10 +2,15 @@ import {mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync} from 'node:
 import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 import {file, team} from './data.mjs';
+import {previousSnapshot} from './archive.mjs';
 import {currentReport, today} from '../site/calendar.mjs';
 
-function html(route, title, members, version) {
+function html(route, title, members, version, snapshot) {
   const base = route ? '../'.repeat(route.split('/').length) : './';
+  // Only this member's page gets the previous month. Escape script terminators
+  // even though the element contains inert JSON, never executable JavaScript.
+  const prior = snapshot ? '<script id="snapshot" type="application/json">' +
+    JSON.stringify(snapshot).replaceAll('<','\\u003c') + '</script>' : '';
   const links = members.map(m => '<a href="' + base + 'members/' + m.login + '/">' + m.login + '</a>').join(' · ');
   return `<!doctype html>
 <html lang="zh-CN">
@@ -27,6 +32,7 @@ function html(route, title, members, version) {
   <script type="module" src="${base}static/app.mjs${version}"></script>
 </head>
 <body data-route="${route}" data-base="${base}">
+  ${prior}
   <a class="skip-link" href="#main">跳到主要内容</a>
   <header id="header"></header>
   <main class="wrap" id="main">
@@ -62,7 +68,9 @@ function writeAssets(members) {
 }
 
 export function build(day = today()) {
-  const members = team(day).map(m => ({...m, report: currentReport(m.report, day)}));
+  const raw=team(day);
+  const snapshots=new Map(raw.map(m=>['members/'+m.login,previousSnapshot(m,day)]));
+  const members = raw.map(m => ({...m, report: currentReport(m.report, day)}));
   const out = file('dist');
   rmSync(out, {recursive: true, force: true});
   const version = writeAssets(members);
@@ -70,7 +78,7 @@ export function build(day = today()) {
     ...members.map(m => ['members/' + m.login, m.login + ' 的工作记录'])];
   for (const [route, title] of routes) {
     mkdirSync(file('dist', route), {recursive:true});
-    writeFileSync(file('dist', route, 'index.html'), html(route, title, members, version));
+    writeFileSync(file('dist', route, 'index.html'), html(route, title, members, version, snapshots.get(route)));
   }
   writeFileSync(file('dist', '.nojekyll'), '');
   console.log('dist · ' + routes.length + ' 个页面 · ' + day);

@@ -1,4 +1,4 @@
 interface:
   display_name: "SuperStudents 工作记录"
-  short_description: "检查上周缺项，整理公开和私有贡献、跨月周报、月报及简历草稿"
+  short_description: "补录实验与讨论，整理公开和私有贡献、跨月周报与月报，发布前逐项核对隐私"
   default_prompt: "请用 $student-report 整理我的周报和月报，列出准备公开的链接，再帮我把值得留下的项目经历写成简历草稿。"
