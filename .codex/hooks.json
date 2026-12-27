@@ -1,0 +1,28 @@
+{
+  "description": "SuperStudents 周报提醒。只核对本地上周记录，每周最多提醒一次。",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "^(startup|resume)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const root=require('node:child_process').execFileSync('git',['rev-parse','--show-toplevel']).toString().trim(); require(root+'/scripts/reminder.mjs').notify()\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const root=require('node:child_process').execFileSync('git',['rev-parse','--show-toplevel']).toString().trim(); require(root+'/scripts/reminder.mjs').notify()\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

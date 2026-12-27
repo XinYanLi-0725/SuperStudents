@@ -52,10 +52,10 @@ const cleanTitle = text => [...text.split('\n')[0].replace(/[\p{Cc}\p{Cf}\p{Zl}\
   .trim()].slice(0, 240).join('') || 'GitHub';
 const same = (a, b) => a?.toLowerCase() === b.toLowerCase();
 
-export async function collect(login, day = today(), request = github, existing = {}, account = '') {
-  const month = monthOf(day), from = shift(month + '-01', -1);
+export async function collect(login, day = today(), request = github, existing = {}, account = '', firstDay = monthOf(day)+'-01') {
+  const month = monthOf(day), from = shift(firstDay, -1);
   const rows = new Map(), warnings = [], pulls = [];
-  const mine = (author, when) => same(author?.login, login) && monthOf(when) === month && when <= day;
+  const mine = (author, when) => same(author?.login, login) && monthOf(when) === month && when >= firstDay && when <= day;
   const inScope = repo => repoRE.test(repo) && !same(repo, 'intellistream/SuperStudents');
   function addCommit(repo, item, restricted) {
     const date = today(item.commit.author.date);

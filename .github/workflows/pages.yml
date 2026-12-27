@@ -30,14 +30,15 @@ jobs:
           node-version: '24'
           package-manager-cache: false
       - run: node --test
-      - name: Refresh résumé timestamps and clear expired reports
+      - name: Archive completed months and refresh résumé timestamps
         run: node scripts/refresh.mjs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - run: node scripts/check.mjs && node scripts/build.mjs
+      - run: node scripts/check.mjs --base HEAD && node scripts/build.mjs
       - name: Save changed data on main
         run: |
           git add -u -- 'data/*/profile.json' 'data/*/report.json'
+          git add -- archive/
           if ! git diff --cached --quiet; then
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh student data and reporting period'
             git push origin HEAD:main

@@ -19,6 +19,7 @@ function workspace(t,report) {
   const dir = mkdtempSync(join(tmpdir(),'superstudents-test-'));
   t.after(()=>rmSync(dir,{recursive:true,force:true}));
   const paths = Object.fromEntries(['draft','base','report'].map(k=>[k, join(dir,k+'.json')]));
+  paths.archive=join(dir,'archive');
   write(paths.report,report);
   return paths;
 }
@@ -94,6 +95,7 @@ test('on rollover, only a current-month draft may replace the old file',t=>{
   assert.deepEqual(read(p.draft),emptyReport('2027-01'));
   assert.throws(()=>save('member',time,p),/当月/);
   assert.equal(save('member',new Date('2026-12-31T16:00:05Z'),p),true);
+  assert.deepEqual(read(join(p.archive,'2026-12','member','report.json')),sample());
   assert.deepEqual(read(p.report),emptyReport('2027-01'));
 });
 

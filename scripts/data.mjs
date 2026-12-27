@@ -15,7 +15,7 @@ export function write(path, value) {
   renameSync(tmp, path);
 }
 
-const loginRE = /^(?!.*--)[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?$/i;
+export const loginRE = /^(?!.*--)[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?$/i;
 export const repoRE = /^[a-z\d][a-z\d-]{0,38}\/(?!\.{1,2}$)[a-z\d_.-]{1,100}$/i;
 export const sourceRE = /^https:\/\/github\.com\/([a-z\d-]+\/[a-z\d_.-]+)\/(commit\/[a-f0-9]{40}|(?:pull|issues)\/[1-9]\d*)$/i;
 const own = (object, key) => Object.hasOwn(object, key);
@@ -50,7 +50,7 @@ export function validateProfile(p, login) {
   if (own(r, 'unavailable')) check(typeof r.unavailable === 'boolean', 'unavailable 必须是布尔值');
 }
 
-export function validateReport(report, day = today()) {
+export function validateReport(report, day = today(), supplementStart = '') {
   object(report, ['month', 'updatedAt', 'monthly', 'weeks', 'evidence', 'daily'], 'report');
   const {month, weeks, monthly, evidence} = report;
   check(typeof month === 'string' && isDay(month + '-01') && month <= monthOf(day), '月份无效或在未来');
@@ -107,7 +107,13 @@ export function validateReport(report, day = today()) {
   }
   for (const week of weeks) section(week, true);
   if (monthly !== null) section(monthly, false);
-  check(!weeks.length || monthly !== null, '有周报时需同步更新月报');
+  if (supplementStart) {
+    check(month<monthOf(day) && monthly===null && !own(report,'updatedAt') &&
+      weeks.length===1 && weeks[0].start===supplementStart, '归档补记只能包含指定的一周');
+    check(Object.keys(report.daily || {}).every(d=>weekOf(d).start===supplementStart), '每日补记超出指定周');
+  } else {
+    check(!weeks.length || monthly !== null, '有周报时需同步更新月报');
+  }
   for (const key of Object.keys(evidence)) check(used.has(key), '证据未被引用 ' + key);
 }
 

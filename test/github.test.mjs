@@ -14,6 +14,15 @@ const pr={
 };
 const results = (...items)=>({total_count:items.length,items});
 
+test('an archived-week supplement collects only author dates from the missing segment',async()=>{
+  const result=await collect('Student','2026-12-31',async path=>{
+    if (path.includes('/search/issues')) return results();
+    return results(commit('a','2026-12-27T15:59:59Z'),commit('b','2026-12-27T16:00:00Z'),
+      commit('c','2026-12-31T15:59:59Z'),commit('d','2026-12-31T16:00:00Z'));
+  },{},'','2026-12-28');
+  assert.deepEqual(Object.keys(result.sources).sort(),['bbbbbbbb','cccccccc']);
+});
+
 test('collect filters by author and month, skips merges, includes public PR work and deduplicates paths',async()=>{
   const first=commit('a','2026-11-30T16:00:00Z');
   const request=async path=>{

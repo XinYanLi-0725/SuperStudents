@@ -285,8 +285,21 @@ export function guide(team, requested) {
       <h2>${icon('SquareTerminal',21)}首次使用</h2>
       <p>在安装了 Git 和 Node.js 24 的电脑上克隆仓库，用支持 AGENTS.md 的 AI 打开项目目录。</p>
       ${snippet('git clone '+repo+'.git\ncd SuperStudents\nnode scripts/report.mjs whoami')}
-      <p>如果未匹配到本人，把下面的用户名换成你的 GitHub 登录名。设置只对当前仓库生效。</p>
+      <p>把下面的用户名换成你的 GitHub 登录名，方便 Agent 和每周提醒在本地认出你。设置只对当前仓库生效。</p>
       ${snippet('git config --local superstudents.login '+ login)}
+    </section>
+    <section class="panel" id="reminders">
+      <h2>${icon('CalendarCheck',21)}每周提醒一次</h2>
+      <p>每周第一次在 SuperStudents 开始、恢复会话或继续发消息时，Codex 会在本地检查上周一到周日的记录。写过的周报和已有完整草稿会跳过。跨月时只提醒缺少的那几天。</p>
+      <p>请先在上方设置本人的 GitHub 登录名。在 Codex 中信任这个项目，核对并允许仓库的两个 Hook。可以在 Codex CLI 输入 <code>/hooks</code> 查看。只打开其他项目不会触发提醒。</p>
+      ${snippet('请用 $student-report 帮我整理上周的工作，保留我写过的内容。')}
+      <p>提醒只读取本地记录。每份仓库副本单独记录提醒状态，不会自动查询 GitHub 或提交报告。</p>
+      <details><summary>检查或关闭周提醒</summary>
+        <p>在仓库里运行下面的命令查看缺少的日期，不会消耗本周提醒。</p>
+        ${snippet('node scripts/reminder.mjs')}
+        <p>可以单独关闭提醒，需要恢复时把 false 换成 true。</p>
+        ${snippet('git config --local superstudents.reminders false')}
+      </details>
     </section>
     <section class="panel">
       <h2>${icon('NotebookPen',21)}更新工作记录</h2>
@@ -294,8 +307,13 @@ export function guide(team, requested) {
       ${snippet('请用 $student-report 整理我的周报和月报，附上对应的提交链接，再帮我提炼值得写进简历的项目经历。')}
       <p>网站和 PR 公开可见。私有仓库链接仍需权限才能打开，但网址会显示仓库名。请核对准备公开的文字和链接。每次推送和创建 PR 都需要你明确同意，后续追加也要重新确认。</p>
       <p>首页的月历每周一行，从周一排到周日。点绿色日期看当天记录，点姓名看周报和月报，姓名下方是同学的 GitHub 主页。复制报告时，折叠的链接也会一起复制。</p>
-      <p>按北京时间每周一开始新一周，每月 1 日清空上月记录。月初的第一周从 1 日开始。本月此前的周报可在个人页底部展开。</p>
       ${external(repo+'/blob/main/AGENT.md','查看 AI 记录规则 '+icon('ArrowUpRight',15),'text-link')}
+    </section>
+    <section class="panel" id="archive">
+      <h2>${icon('History',21)}翻阅往月记录</h2>
+      <p>按北京时间，每周一开始新一周，每月 1 日网站切到新月份。月初第一次刷新或保存时，上月的报告会先归档到仓库，按月份和成员姓名查找。补写的上周记录按日期单独保存。</p>
+      <p>归档会长期公开，包含已发布的私有仓库链接。私有仓库的原始标题、个人草稿、提醒状态和简历素材都留在本地。</p>
+      ${external(repo+'/tree/main/archive','打开工作归档 '+icon('ArrowUpRight',15),'text-link')}
     </section>
     <section class="panel" id="resume">
       <h2>${icon('FileUser',21)}把成果写进简历</h2>

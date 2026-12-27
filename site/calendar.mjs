@@ -30,6 +30,13 @@ export function weekOf(day) {
     end: monthOf(sunday) === month ? sunday : monthEnd(month)
   };
 }
+// A reminder covers seven days even when report storage splits them across months.
+export function previousWeek(day) {
+  const monday=shift(day,-weekdayIndex(day)-7);
+  const sunday=shift(monday,6);
+  const first=weekOf(monday);
+  return first.end===sunday ? [first] : [first,weekOf(sunday)];
+}
 export function elapsedWeeks(day) {
   const result = [];
   for (let cursor = day; monthOf(cursor) === monthOf(day); ) {
