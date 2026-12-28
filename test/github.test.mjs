@@ -46,6 +46,35 @@ test('collect filters by author and month, skips merges, includes public PR work
   assert.deepEqual(output.weeks['2026-12-01'],['aaaaaaaa']);
   assert.equal(output.weeks['2026-12-21'].length,2);
 });
+test('merged PRs recover original commits across pages and deduplicate indexed SHAs',async()=>{
+  const merged={...pr,state:'closed',pull_request:{merged_at:day}};
+  const indexed=commit('a',day);
+  const output=await collect('Student',day,async path=>{
+    if(path.startsWith('/search/commits')) return results(indexed);
+    if(path.startsWith('/search/issues')) return results(merged);
+    if(path.endsWith('&page=1')) return [indexed,...Array.from({length:99},()=>commit('b',day,'other'))];
+    assert.ok(path.endsWith('&page=2'));
+    return [commit('c',day),commit('d','2026-11-25'),{...commit('e',day),parents:[{},{}]}];
+  });
+  assert.deepEqual(output.warnings,[]);
+  assert.equal(output.prStatus['pr-demo-13'],'merged');
+  assert.deepEqual(Object.keys(output.sources).sort(),['aaaaaaaa','cccccccc','pr-demo-13']);
+});
+
+test('a private PR opened last month can supply this month’s commits after merge',async()=>{
+  const older={...pr,created_at:'2026-11-28',state:'closed',pull_request:{merged_at:day}};
+  const output=await collect('Student',day,async (path,{authenticated})=>{
+    if(path.startsWith('/search/')) return authenticated && path.startsWith('/search/issues') ? results(older) : results();
+    assert.equal(authenticated,true);
+    assert.match(path,/^\/repos\/org\/demo\/pulls\/13\/commits/);
+    return [commit('a',day)];
+  },{},'Student');
+  assert.deepEqual(output.warnings,[]);
+  assert.deepEqual(output.unrecorded,['aaaaaaaa']);
+  assert.equal(output.sources.aaaaaaaa.private,true);
+  assert.equal(output.sources.aaaaaaaa.title,'私有仓库记录');
+});
+
 test('collection reuses existing evidence keys and does not overwrite short hash collisions',async()=>{
   const existing = {pr13:{url:pr.html_url},aaaaaaaa:{url:'https://github.com/org/other/commit/'+'a'.repeat(40)}};
   const output = await collect('Student',day,async path=>{

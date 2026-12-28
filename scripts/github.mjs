@@ -98,7 +98,9 @@ export async function collect(login, day = today(), request = github, existing =
           'pr-' + repo.split('/')[1].replace(/[^a-z0-9-]/gi, '-').slice(0, 36) + '-' + number;
         rows.set(pr.html_url, {key, date, url: pr.html_url, title: cleanTitle(pr.title), state, restricted});
       }
-      if (state !== 'merged') pulls.push({repo, number, restricted});
+      // Squash and rebase merges can leave the original SHAs off the default
+      // branch. addCommit deduplicates SHAs already found by commit search.
+      pulls.push({repo, number, restricted});
     }
   }
   await searchScope(false);
