@@ -1,13 +1,29 @@
 {
   "month": "2026-12",
   "monthly": {
-    "summary": "统一 Bio-vLLM 的离线和在线评测流程，补充回归测试与性能分析。",
+    "summary": "统一 Bio-vLLM 离线与 HTTP 评测，补充分层回归、整组按时交付统计和文本嵌入验证，核对跨版本复算结果。",
     "items": [
       {
         "text": "统一跨版本离线评测入口，加入稳定性校准、规模分析和独立复算。",
         "refs": [
           "de3fb63f",
-          "2de74721"
+          "2de74721",
+          "pr-llm-workloads-and-benchmarks-821",
+          "c9389dc9",
+          "90e069ea",
+          "7177cfec",
+          "59c6c0f8",
+          "f8cee41b",
+          "pr-llm-workloads-and-benchmarks-822",
+          "14c78dfa",
+          "b59e49f5",
+          "692a2bf8",
+          "312c45c5",
+          "dd0d1798",
+          "188759ef",
+          "2a0251c0",
+          "7388e125",
+          "7ce45153"
         ]
       },
       {
@@ -27,7 +43,17 @@
           "3df02d0f",
           "6241b1a5",
           "7e6aa3eb",
-          "892685f6"
+          "892685f6",
+          "1e8104b8",
+          "95ebc058",
+          "50ceaef9",
+          "3ad1b75d",
+          "bcfd6f66",
+          "123c908c",
+          "b2ad301f",
+          "61b81ff7",
+          "8c330bc7",
+          "pr-llm-workloads-and-benchmarks-864"
         ]
       },
       {
@@ -47,10 +73,66 @@
           "19c47b12",
           "a359069f"
         ]
+      },
+      {
+        "text": "按单项质量和整组交付期限核算结果，支持文本嵌入请求的回放与独立复核。用两版 Python 验证完整包和客户端包均能重建相同的 1,071 份输出。",
+        "refs": [
+          "b367ca51",
+          "22f973d8",
+          "ddb4fba4",
+          "715d0410",
+          "pr-llm-workloads-and-benchmarks-910",
+          "68c5ca46",
+          "d5890bf0"
+        ]
+      },
+      {
+        "text": "扩展推理任务的回归测试，补充向量和多阶段输出检查，完成单卡验证。",
+        "refs": []
+      },
+      {
+        "text": "统一回归测试各环节使用的代码版本，增加请求级调度计时，减少冗余张量操作并改进结果的跨进程传输。",
+        "refs": []
+      },
+      {
+        "text": "为旧测试迁移补充自动检查，避免用例未被收集却误判为通过。",
+        "refs": []
       }
     ]
   },
   "weeks": [
+    {
+      "start": "2026-12-28",
+      "summary": "为 Bio-vLLM 增加按时交付核算和文本嵌入评测，验证跨版本复算结果一致。",
+      "items": [
+        {
+          "text": "分别统计单项结果是否合格、整组是否按时交齐。保留超时和未完成的请求，避免只统计成功响应而高估交付率。",
+          "refs": [
+            "b367ca51",
+            "22f973d8"
+          ]
+        },
+        {
+          "text": "为文本嵌入接口实现并发受限的客户端，记录请求的等待、发送和返回时间，独立回放超时、重试和取消过程，核对向量质量。",
+          "refs": [
+            "ddb4fba4",
+            "715d0410"
+          ]
+        },
+        {
+          "text": "在 Python 3.10 和 3.12 下分别离线复算完整包和客户端包，四次重建的 1,071 份输出逐字节一致。PR #910 的 6 项检查均已通过，尚未合并。",
+          "refs": [
+            "pr-llm-workloads-and-benchmarks-910",
+            "68c5ca46",
+            "d5890bf0"
+          ]
+        },
+        {
+          "text": "复查旧测试迁移后仍需覆盖的行为，在 CPU 持续集成中核对原始测试记录，并检查应运行的用例是否全部被收集。相关改动已合并。",
+          "refs": []
+        }
+      ]
+    },
     {
       "start": "2026-12-21",
       "summary": "为 Bio-vLLM 补充多任务回归测试，分析请求耗时。",
@@ -64,7 +146,8 @@
             "fcd230b5",
             "7ea7d556",
             "a379b2ed",
-            "60372b6a"
+            "60372b6a",
+            "pr-llm-workloads-and-benchmarks-864"
           ]
         },
         {
@@ -100,6 +183,10 @@
             "abf471e6",
             "af682ab3"
           ]
+        },
+        {
+          "text": "将单设备推理的逐词元结果打包后跨进程传输，保留控制请求和文件输出原有的传输格式。",
+          "refs": []
         }
       ]
     },
@@ -111,25 +198,88 @@
           "text": "支持跨版本配对实验和独立复算，增加稳定性校准与不同数据规模的对照。",
           "refs": [
             "de3fb63f",
-            "2de74721"
+            "2de74721",
+            "pr-llm-workloads-and-benchmarks-821",
+            "c9389dc9",
+            "90e069ea",
+            "7177cfec",
+            "59c6c0f8",
+            "f8cee41b",
+            "pr-llm-workloads-and-benchmarks-822",
+            "14c78dfa",
+            "b59e49f5",
+            "692a2bf8",
+            "312c45c5",
+            "dd0d1798",
+            "188759ef",
+            "2a0251c0",
+            "7388e125",
+            "7ce45153"
           ]
         },
         {
           "text": "把 HTTP 服务评测和分层回归结果汇入候选版本报告。",
           "refs": [
             "7ffedbc1",
-            "pr830"
+            "pr830",
+            "1e8104b8",
+            "95ebc058",
+            "50ceaef9",
+            "3ad1b75d",
+            "bcfd6f66",
+            "123c908c",
+            "b2ad301f",
+            "61b81ff7",
+            "8c330bc7"
           ]
+        },
+        {
+          "text": "修复回归测试中执行、校验和报告可能使用不同代码版本的问题，去掉计算过程中一次多余的张量拼接和拆分。",
+          "refs": []
+        },
+        {
+          "text": "增加可选的请求级调度时间记录，便于区分排队等待和实际执行耗时。",
+          "refs": []
+        }
+      ]
+    },
+    {
+      "start": "2026-12-07",
+      "summary": "为多阶段推理补充回归测试，完成单卡验证。",
+      "items": [
+        {
+          "text": "把两类多阶段推理任务纳入统一测试，分别检查各阶段输出，完成单卡验证并合入。",
+          "refs": []
+        }
+      ]
+    },
+    {
+      "start": "2026-12-01",
+      "summary": "梳理推理任务的测试覆盖，补齐向量输出的一致性检查。",
+      "items": [
+        {
+          "text": "梳理已有推理任务的测试覆盖，补齐遗漏的输出检查和多种输入条件下的回归用例。",
+          "refs": []
+        },
+        {
+          "text": "为两类向量输出补充一致性检查，完成单卡验证。",
+          "refs": []
         }
       ]
     }
   ],
   "daily": {
+    "2026-12-02": "核对已有推理任务的测试覆盖，补充不同输入条件下的输出检查。",
+    "2026-12-03": "补齐两类向量输出的一致性检查，完成单卡验证。",
+    "2026-12-09": "将两类多阶段推理任务接入统一测试，完成单卡验证并合入。",
+    "2026-12-14": "让离线评测使用指定的代码版本，支持选择测试集、从中断处续跑并核对结果。修复回归测试执行、验证和报告所用代码版本不一致的问题。",
+    "2026-12-15": "提交跨版本对比方案，固定两组实验的输入和运行环境，独立复算时延与输出质量。去掉一次多余的张量拼接和拆分。",
     "2026-12-17": "统一离线评测入口，加入跨版本配对实验、稳定性校准和独立复算。",
-    "2026-12-18": "提交 HTTP 服务评测、分层回归和候选版本报告的集成方案。",
+    "2026-12-18": "提交 HTTP 服务评测、分层回归和候选版本报告的集成方案。增加可选的请求级调度时间记录。",
     "2026-12-20": "将 HTTP 服务评测和分层回归整合进候选版本报告。",
-    "2026-12-22": "固定跨版本实验的样本并支持成对回放，分别判断候选版本能否合入和发布。",
-    "2026-12-23": "提交 Bio-vLLM 多任务评测方案，补充持续回归、混合负载验证和请求耗时分析。"
+    "2026-12-22": "固定跨版本实验的样本并支持成对回放，分别判断候选版本能否合入和发布。调整推理结果的跨进程传输方式，保留控制请求和文件输出的原有格式。",
+    "2026-12-23": "提交 Bio-vLLM 多任务评测方案，补充持续回归、混合负载验证和请求耗时分析。",
+    "2026-12-30": "提交 Bio-vLLM 离线交付核算和文本嵌入评测，核对超时、重试与向量质量。两版 Python 下四次离线复算的输出逐字节一致。核对迁移前后的测试范围，将用例收集检查接入 CPU 持续集成。"
   },
   "evidence": {
     "34f9c7d0": {
@@ -281,7 +431,172 @@
       "date": "2026-12-18",
       "title": "feat(bio): 集成 HTTP 服务评测、分层回归和候选版本报告",
       "url": "https://github.com/vLLM-HUST/llm-workloads-and-benchmarks/pull/830"
+    },
+    "pr-llm-workloads-and-benchmarks-910": {
+      "date": "2026-12-30",
+      "title": "feat(bio): 完成 BioVLLM 离线交付核算与公开文本嵌入评测（阶段一、二）",
+      "url": "https://github.com/vLLM-HUST/llm-workloads-and-benchmarks/pull/910"
+    },
+    "b367ca51": {
+      "date": "2026-12-30",
+      "title": "Add offline delivery accounting and independent replay for frozen client workloads",
+      "url": "https://github.com/vLLM-HUST/llm-workloads-and-benchmarks/commit/b367ca51269ec410793c645eba6f31f7c2f19eba"
+    },
+    "ddb4fba4": {
+      "date": "2026-12-30",
+      "title": "Add bounded public text embeddings client and independent receipt replay",
+      "url": "https://github.com/vLLM-HUST/llm-workloads-and-benchmarks/commit/ddb4fba40cb0da05d1c751ccf2b1d7adaf79fef4"
+    },
+    "22f973d8": {
+      "date": "2026-12-30",
+      "title": "fix(bio): 统一共享请求的发送约束与未终止结果核算",
+      "url": "https://github.com/vLLM-HUST/llm-workloads-and-benchmarks/commit/22f973d8e81b212ebd01f2d5d74d76c4d3666e29"
+    },
+    "715d0410": {
+      "date": "2026-12-30",
+      "title": "fix(bio): 对齐嵌入采集、调度重放和独立语义核验",
+      "url": "https://github.com/vLLM-HUST/llm-workloads-and-benchmarks/commit/715d0410dab37ca3d8283f0c86cc61300e918704"
+    },
+    "68c5ca46": {
+      "date": "2026-12-30",
+      "title": "test(bio): 在双版本 wheel 回归中覆盖回执核验与计时干扰",
+      "url": "https://github.com/vLLM-HUST/llm-workloads-and-benchmarks/commit/68c5ca46f77eed4de98147c248978ae6e21870c7"
+    },
+    "d5890bf0": {
+      "date": "2026-12-30",
+      "title": "docs(bio): 登记阶段一、二设计决策和可离线复核的验收证据",
+      "url": "https://github.com/vLLM-HUST/llm-workloads-and-benchmarks/commit/d5890bf08a1689e46b4e40aebb31359c69f09ff6"
+    },
+    "pr-llm-workloads-and-benchmarks-864": {
+      "date": "2026-12-22",
+      "title": "feat(bio): 统一有效产出、配对实验及候选合入与发布判定（R1–R3）",
+      "url": "https://github.com/vLLM-HUST/llm-workloads-and-benchmarks/pull/864"
+    },
+    "1e8104b8": {
+      "date": "2026-12-18",
+      "title": "feat(bio): capture HTTP requests, admission timings, recovery and sealed CPU replay",
+      "url": "https://github.com/vLLM-HUST/llm-workloads-and-benchmarks/commit/1e8104b83d03b82844cfe38a2be38bd7c0358080"
+    },
+    "95ebc058": {
+      "date": "2026-12-18",
+      "title": "test(bio): enforce asset provenance and exercise HTTP lifecycle and quality controls",
+      "url": "https://github.com/vLLM-HUST/llm-workloads-and-benchmarks/commit/95ebc058d13bea98614bd493e81bcb3658990f63"
+    },
+    "50ceaef9": {
+      "date": "2026-12-18",
+      "title": "feat(bio): run and reconcile closed concurrency and fixed-arrival capacity trials",
+      "url": "https://github.com/vLLM-HUST/llm-workloads-and-benchmarks/commit/50ceaef957e2521a039c6a543d7749e1bff5526a"
+    },
+    "3ad1b75d": {
+      "date": "2026-12-18",
+      "title": "feat(bio): deliver capacity dashboard and independent check of latency and work",
+      "url": "https://github.com/vLLM-HUST/llm-workloads-and-benchmarks/commit/3ad1b75dd22569f1938b0f065b79b3dca666245d"
+    },
+    "bcfd6f66": {
+      "date": "2026-12-18",
+      "title": "feat(bio): measure paired CPU placement, sustained traffic, memory and failure recovery",
+      "url": "https://github.com/vLLM-HUST/llm-workloads-and-benchmarks/commit/bcfd6f66c3287c81198ff09002d900ea9f68da3f"
+    },
+    "123c908c": {
+      "date": "2026-12-18",
+      "title": "feat(bio): automate tiered regression with pinned evidence, retry receipts and protected device jobs",
+      "url": "https://github.com/vLLM-HUST/llm-workloads-and-benchmarks/commit/123c908c9c2c7acf88e5b2be571462e83df8ad57"
+    },
+    "b2ad301f": {
+      "date": "2026-12-18",
+      "title": "feat(bio): verify dependencies, age and matched capacity windows at regression gates",
+      "url": "https://github.com/vLLM-HUST/llm-workloads-and-benchmarks/commit/b2ad301f53656e8395afad00a9d408db268d81ca"
+    },
+    "61b81ff7": {
+      "date": "2026-12-18",
+      "title": "feat(bio): build portable release evidence and reproduce a versioned decision report",
+      "url": "https://github.com/vLLM-HUST/llm-workloads-and-benchmarks/commit/61b81ff7b44325b8577f27705f0837ea7c1f9e2b"
+    },
+    "8c330bc7": {
+      "date": "2026-12-18",
+      "title": "fix(ci): keep Bio checks on GitHub-hosted CPU runners and document local device scheduling",
+      "url": "https://github.com/vLLM-HUST/llm-workloads-and-benchmarks/commit/8c330bc7e252f1eff725e663eb53940fe5e19b8e"
+    },
+    "pr-llm-workloads-and-benchmarks-822": {
+      "date": "2026-12-17",
+      "title": "feat(bio): 集成离线稳定性校准、规模分析与可复算报告",
+      "url": "https://github.com/vLLM-HUST/llm-workloads-and-benchmarks/pull/822"
+    },
+    "14c78dfa": {
+      "date": "2026-12-17",
+      "title": "feat(bio): add offline calibration, scale studies and traceable historical replay",
+      "url": "https://github.com/vLLM-HUST/llm-workloads-and-benchmarks/commit/14c78dfa859a1060df5a58a06aebdb0d72cb6c54"
+    },
+    "b59e49f5": {
+      "date": "2026-12-17",
+      "title": "docs(bio): refresh navigation for the offline analysis guide",
+      "url": "https://github.com/vLLM-HUST/llm-workloads-and-benchmarks/commit/b59e49f5dfa37934281b4dcb4fd875ceebdf1d5f"
+    },
+    "692a2bf8": {
+      "date": "2026-12-17",
+      "title": "fix(bio): record resolved cases separately from the preflight count",
+      "url": "https://github.com/vLLM-HUST/llm-workloads-and-benchmarks/commit/692a2bf8bdd94ef9285841e8e8b714ff76f38b8c"
+    },
+    "312c45c5": {
+      "date": "2026-12-17",
+      "title": "feat(bio): pin study subprocesses to topology-aware CPU masks and audit worker placement",
+      "url": "https://github.com/vLLM-HUST/llm-workloads-and-benchmarks/commit/312c45c5a88cd6330d106491fdb1b8c79c6116fe"
+    },
+    "dd0d1798": {
+      "date": "2026-12-17",
+      "title": "fix(bio): distinguish the device row from the npu-smi column header",
+      "url": "https://github.com/vLLM-HUST/llm-workloads-and-benchmarks/commit/dd0d17984023bab7443219ec8cfde8eba702d2e7"
+    },
+    "188759ef": {
+      "date": "2026-12-17",
+      "title": "feat(bio): integrate verified cost accounting, history, reports, controls and portable delivery",
+      "url": "https://github.com/vLLM-HUST/llm-workloads-and-benchmarks/commit/188759ef6d03a940bc993c3c1ea8a3624bc5a061"
+    },
+    "2a0251c0": {
+      "date": "2026-12-17",
+      "title": "fix(bio): verify complete evidence and sensor intervals before publishing reports",
+      "url": "https://github.com/vLLM-HUST/llm-workloads-and-benchmarks/commit/2a0251c057c8b80ed2e40ababcd2e0c546bed1a1"
+    },
+    "7388e125": {
+      "date": "2026-12-17",
+      "title": "fix(bio): report CPU binding warnings separately from observed worker placement",
+      "url": "https://github.com/vLLM-HUST/llm-workloads-and-benchmarks/commit/7388e125d30927f77545454160ed8bb456243643"
+    },
+    "7ce45153": {
+      "date": "2026-12-17",
+      "title": "docs(bio): wrap analytics guide with the repository mdformat settings",
+      "url": "https://github.com/vLLM-HUST/llm-workloads-and-benchmarks/commit/7ce451533b086c0e75a76882ccd5d62b20f2abfc"
+    },
+    "pr-llm-workloads-and-benchmarks-821": {
+      "date": "2026-12-15",
+      "title": "feat(bio): 统一离线评测入口，支持跨版本配对实验与独立复算",
+      "url": "https://github.com/vLLM-HUST/llm-workloads-and-benchmarks/pull/821"
+    },
+    "7177cfec": {
+      "date": "2026-12-15",
+      "title": "feat(bio): freeze isolated arm provenance and collect matched core starts",
+      "url": "https://github.com/vLLM-HUST/llm-workloads-and-benchmarks/commit/7177cfec25051abf1d68b7e58968271c7fc661ed"
+    },
+    "59c6c0f8": {
+      "date": "2026-12-15",
+      "title": "feat(bio): compare paired launches and independently replay latency and quality evidence",
+      "url": "https://github.com/vLLM-HUST/llm-workloads-and-benchmarks/commit/59c6c0f8627301d45163a89cd8e503f04bc42bd9"
+    },
+    "f8cee41b": {
+      "date": "2026-12-15",
+      "title": "fix(bio): enforce qualification at freeze, identify measured cases and render plain Markdown",
+      "url": "https://github.com/vLLM-HUST/llm-workloads-and-benchmarks/commit/f8cee41b318bfc6e131a3240176ffe7c1347bd9d"
+    },
+    "90e069ea": {
+      "date": "2026-12-14",
+      "title": "build(bio): preserve the pre-existing scientific evidence dependencies",
+      "url": "https://github.com/vLLM-HUST/llm-workloads-and-benchmarks/commit/90e069eabf792259c1a2ebd7d6a11641a322a355"
+    },
+    "c9389dc9": {
+      "date": "2026-12-14",
+      "title": "feat(bio): bind checkout, select and resume suites, verify core evidence",
+      "url": "https://github.com/vLLM-HUST/llm-workloads-and-benchmarks/commit/c9389dc92384f7fc4ec1cada0eb5ac361323b5a0"
     }
   },
-  "updatedAt": "2026-12-27T15:12:32.863Z"
+  "updatedAt": "2026-12-31T07:36:20.938Z"
 }
