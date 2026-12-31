@@ -1,151 +1,324 @@
 {
   "month": "2026-12",
   "monthly": {
-    "summary": "为 SuperBioAgent 增加 macOS 版本，改进研究工作台和 ACL Graph 专题。",
+    "summary": "改进研究工作台的会话恢复和 ACL Graph 证据检索，完成 SuperBioAgent 的 macOS 适配，分析推理调度对吞吐量与尾延迟的影响。",
     "items": [
       {
-        "text": "打通 macOS arm64 应用构建、验证和下载流程，在下载页与 Windows 版本并列展示。",
+        "text": "为 SuperBioAgent 接入 Apple Silicon 构建、安装包校验和下载入口，隔离钥匙串测试，验证重启后凭据仍可读取。",
         "refs": [
+          "pr1",
           "42d12b14",
           "34f549aa",
-          "pr1",
           "8dfbbde3",
           "af83c8d1"
         ]
       },
       {
-        "text": "在研究工作台保留跨会话草稿和引用，修复报告目录定位、取消状态和流式回答排版。",
+        "text": "让研究工作台在切换项目和会话时保留草稿、技能与引用。按项目调整提问示例，优化确认卡定位，并在研究材料就绪时刷新报告列表。",
         "refs": [
-          "504fce32",
-          "b1f07653",
-          "78315585",
-          "5313a80c",
-          "656d978d",
-          "609375df",
+          "pr-auto-research-report-website-192",
           "8a9f74b1",
-          "ff10d731",
+          "a0a66a28",
+          "pr-auto-research-report-website-188",
           "fa732c46",
-          "5879d016",
-          "97bfc87e",
+          "79573d96",
+          "e6a1eacd",
+          "a4c54d5d",
+          "pr-auto-research-report-website-224",
+          "ff10d731",
+          "0799ef5e",
+          "55ff9f9e",
+          "bf6efc9e",
+          "pr-auto-research-report-website-225",
           "fda46b95",
-          "06eb80c4"
+          "eac09665",
+          "pr-auto-research-report-website-193",
+          "06eb80c4",
+          "pr-auto-research-report-website-226",
+          "97bfc87e",
+          "62e5e9b4",
+          "pr-auto-research-report-website-258",
+          "5879d016",
+          "71155810"
         ]
       },
       {
-        "text": "重排 ACL Graph 专题的六个问题，把技术机制、参考工作和待研究问题逐项对应。",
+        "text": "取消回执丢失时主动核实任务状态，区分用量限制和流式限速，保留检索摘录说明。修复会话回放、报告目录定位与流式回答排版。",
         "refs": [
-          "9fcde29f",
-          "e09e68dd",
-          "pr343",
-          "e45749f4",
-          "c0fbe170",
-          "2cb66e9f"
+          "pr-auto-research-report-website-251",
+          "9312404c",
+          "pr-auto-research-report-website-252",
+          "c8ff397c",
+          "d05887e3",
+          "pr-auto-research-report-website-253",
+          "6c075121",
+          "pr-auto-research-report-website-309",
+          "e19d11c8",
+          "pr-auto-research-report-website-310",
+          "07daa4f2",
+          "pr-auto-research-report-website-311",
+          "fb5ec16b",
+          "b1f07653",
+          "504fce32",
+          "78315585",
+          "5313a80c",
+          "656d978d",
+          "609375df"
         ]
+      },
+      {
+        "text": "从 ACL Graph 的分题导航原型出发，重组六个问题的机制图，关联参考论文、工程改动和待研究问题，支持读者逐条回查依据。",
+        "refs": [
+          "pr-auto-research-report-website-147",
+          "e45749f4",
+          "pr-auto-research-report-website-149",
+          "c0fbe170",
+          "pr-auto-research-report-website-161",
+          "2cb66e9f",
+          "pr343",
+          "9fcde29f",
+          "13ed4e24",
+          "09b57454",
+          "pr-auto-research-report-website-339",
+          "e09e68dd",
+          "b68ffb42",
+          "6817644f",
+          "1a37b3a1"
+        ]
+      },
+      {
+        "text": "对比不同到达节奏、负载和并发上限下的推理调度表现。高负载下延长预填充放行间隔曾降低首个词元的尾延迟，提高并发上限后这一收益未能复现。",
+        "refs": []
+      },
+      {
+        "text": "验证跨请求合批能否减少实际计算，观察到收益受输入宽度影响。优化输入预取与聚合计算后，结构编码在固定合成负载下吞吐量提高、尾延迟下降。",
+        "refs": []
       }
     ]
   },
   "weeks": [
     {
-      "start": "2026-12-21",
-      "summary": "为 SuperBioAgent 增加 macOS 构建和下载支持。",
+      "start": "2026-12-28",
+      "summary": "复核推理实验的延迟和吞吐量，整理科研工具的人工验收清单。",
       "items": [
         {
-          "text": "完成 Apple Silicon 版桌面应用的构建与校验，在官网加入与 Windows 并列的下载入口。",
+          "text": "从请求时间戳重新计算首个词元的尾延迟和吞吐量，核对结构编码对照实验是否计入输入准备与结果回传。",
+          "refs": []
+        },
+        {
+          "text": "梳理科研工具的验收分工，将研究内容、引用出处和演示文稿排版列为待人工核对项。",
+          "refs": []
+        }
+      ]
+    },
+    {
+      "start": "2026-12-21",
+      "summary": "完成 SuperBioAgent 的 macOS 构建与安装验证，优化结构编码任务的输入准备和计算。",
+      "items": [
+        {
+          "text": "为 SuperBioAgent 接入 Apple Silicon 安装包的自动构建与校验，在下载页增加与 Windows 并列的 macOS 入口。核对源码启动和安装包启动两种方式。",
           "refs": [
+            "pr1",
             "42d12b14",
-            "34f549aa",
-            "pr1"
+            "34f549aa"
           ]
         },
         {
-          "text": "隔离钥匙串测试，验证应用重启后仍能读取凭据。将 macOS 打包限定在桌面发布流程内。",
+          "text": "隔离测试环境中的钥匙串访问，验证应用重启后能否读取凭据。将 macOS 打包限定在桌面发布流程，日常检查保持原有流程。",
           "refs": [
             "8dfbbde3",
             "af83c8d1"
           ]
+        },
+        {
+          "text": "分段测量输入准备、进程通信、设备计算和结果回传。并行预取数据并调整聚合计算后，结构编码任务在固定合成负载下的吞吐量提高，尾延迟下降。",
+          "refs": []
+        },
+        {
+          "text": "修复缓存写入方变更和任务回放初始化失败时的资源清理问题，核对临时文件与异常对象的释放行为。",
+          "refs": []
         }
       ]
     },
     {
       "start": "2026-12-14",
-      "summary": "改进研究工作台的会话恢复和 ACL Graph 专题阅读体验。",
+      "summary": "完善 ACL Graph 证据索引，复核推理调度收益对负载和并发上限的依赖。",
       "items": [
         {
-          "text": "在 ACL Graph 专题中按机制关联工作和研究问题，调整卡片宽度与布局。",
+          "text": "在 ACL Graph 六个问题的机制图中，逐条关联论文、工程改动及待研究的问题。修复窄屏下的卡片宽度、空栏和定位问题，同步页面快照。",
           "refs": [
+            "pr343",
             "9fcde29f",
+            "13ed4e24",
+            "09b57454",
+            "pr-auto-research-report-website-339",
             "e09e68dd",
-            "pr343"
+            "b68ffb42",
+            "6817644f",
+            "1a37b3a1"
           ]
         },
         {
-          "text": "保留未完成的草稿，统一流式回答和普通回答排版，修复报告目录滚动定位。",
+          "text": "修复会话回放过期后草稿丢失的问题，统一流式回答、普通回答和未完成草稿的排版。在浏览器和桌面端验证报告目录能否跳到目标段落。",
           "refs": [
-            "504fce32",
             "b1f07653",
+            "504fce32",
             "78315585"
           ]
         },
         {
-          "text": "核实取消结果，区分用量限制与流式限速，保留检索摘录的说明。",
+          "text": "合入任务取消、限流提示和检索摘录说明的修复。取消结果不明确时，工作台会查询原任务，若任务仍在运行则恢复事件订阅。",
           "refs": [
             "5313a80c",
             "656d978d",
             "609375df"
           ]
+        },
+        {
+          "text": "核对同一轮调度中的请求是否共享模型计算。输入宽度一致时，合批提高了吞吐量，宽度混合时未观察到同样的收益。",
+          "refs": []
+        },
+        {
+          "text": "分别调整单卡并发上限和预填充放行间隔。提高并发上限后，原先高负载下的尾延迟改善未能复现。另在单卡上复查前缀复用对首个词元延迟的影响。",
+          "refs": []
         }
       ]
     },
     {
       "start": "2026-12-07",
-      "summary": "让研究工作台保留会话草稿、技能和引用，自动同步报告。",
+      "summary": "修复切换会话时草稿和引用丢失的问题，比较双卡推理的首个词元延迟。",
       "items": [
         {
-          "text": "调整技能选择器和输入框，切换会话后保留草稿、所选技能和引用。",
+          "text": "调整技能选择器和输入框，处理输入法确认、关闭菜单和发送前清理筛选词等交互。",
           "refs": [
+            "pr-auto-research-report-website-192",
             "8a9f74b1",
-            "ff10d731",
-            "fa732c46"
+            "a0a66a28",
+            "pr-auto-research-report-website-188",
+            "fa732c46",
+            "79573d96",
+            "e6a1eacd",
+            "a4c54d5d"
           ]
         },
         {
-          "text": "根据可引用报告调整示例，优化请求与确认卡定位，在材料就绪后自动同步列表。",
+          "text": "按项目和会话保留草稿、所选技能与引用，验证切换会话或移动项目后仍能引用正确的同名报告。",
           "refs": [
-            "5879d016",
-            "97bfc87e",
-            "fda46b95",
-            "06eb80c4"
+            "pr-auto-research-report-website-224",
+            "ff10d731",
+            "0799ef5e",
+            "55ff9f9e",
+            "bf6efc9e"
           ]
+        },
+        {
+          "text": "让新请求和确认卡出现在可视区域，按可引用的报告调整首页示例，并在研究材料就绪时自动刷新列表。",
+          "refs": [
+            "pr-auto-research-report-website-225",
+            "fda46b95",
+            "eac09665",
+            "pr-auto-research-report-website-193",
+            "06eb80c4",
+            "pr-auto-research-report-website-226",
+            "97bfc87e",
+            "62e5e9b4",
+            "pr-auto-research-report-website-258",
+            "5879d016",
+            "71155810"
+          ]
+        },
+        {
+          "text": "提交取消回执丢失后的状态核验逻辑，区分并发限制、每日额度和流式限速。重新打开会话时，保留仅返回检索摘录的说明。",
+          "refs": [
+            "pr-auto-research-report-website-251",
+            "9312404c",
+            "pr-auto-research-report-website-252",
+            "c8ff397c",
+            "d05887e3",
+            "pr-auto-research-report-website-253",
+            "6c075121"
+          ]
+        },
+        {
+          "text": "提交会话回放、报告目录定位与回答排版修复，覆盖中断草稿和历史消息。",
+          "refs": [
+            "pr-auto-research-report-website-309",
+            "e19d11c8",
+            "pr-auto-research-report-website-310",
+            "07daa4f2",
+            "pr-auto-research-report-website-311",
+            "fb5ec16b"
+          ]
+        },
+        {
+          "text": "按相同的请求到达顺序回放混合负载。延长预填充放行间隔后，高负载下首个词元的尾延迟下降，较低负载下则略有上升。",
+          "refs": []
         }
       ]
     },
     {
       "start": "2026-12-01",
-      "summary": "试做 ACL Graph 专题的分题导航与证据检索。",
+      "summary": "试做 ACL Graph 导航与证据检索，比较长短请求在不同到达节奏下的等待时间。",
       "items": [
         {
-          "text": "重新划分导引章节，增加时间线开关和分题导航，围绕机制与证据重组六个问题。",
+          "text": "把 ACL Graph 导引拆成章节，加入时间线开关和分题导航。围绕六个问题试做机制图和材料检索，方便读者从具体问题查找依据。",
           "refs": [
+            "pr-auto-research-report-website-147",
             "e45749f4",
+            "pr-auto-research-report-website-149",
             "c0fbe170",
+            "pr-auto-research-report-website-161",
             "2cb66e9f"
           ]
+        },
+        {
+          "text": "对比长短请求集中到达与分批到达时的调度表现。分批到达时，优先处理短请求能缩短其等待时间，但长请求等待更久，整体吞吐量也有所下降。",
+          "refs": []
+        },
+        {
+          "text": "对照单卡、多副本和张量并行的推理表现，发现并发量超过单个服务的运行上限后，多副本的吞吐优势才在这组负载中出现。",
+          "refs": []
+        },
+        {
+          "text": "补齐模型推理的回归用例，核对并发与串行执行的结果是否一致，并验证取消排队中或运行中的请求后，能否继续提交新请求。",
+          "refs": []
         }
       ]
     }
   ],
   "daily": {
-    "2026-12-03": "调整 ACL Graph 导引的章节层级和时间线开关，试做分题导航。",
+    "2026-12-01": "回放长短请求混合负载，比较调度策略对短请求响应、长请求等待和整体吞吐量的影响。",
+    "2026-12-02": "分别改变请求的调度优先级和样本完成顺序，排查长度估计偏差对等待时间的影响。",
+    "2026-12-03": "调整 ACL Graph 导引的章节层级和时间线开关，试做分题导航。比较单卡、多副本和张量并行的吞吐量，验证取消运行中的请求后能否再次发起推理。",
     "2026-12-04": "按技术机制和实验依据重新组织 ACL Graph 专题的六个问题。",
-    "2026-12-07": "调整技能选择器和输入框，修复研究确认卡的滚动定位。",
-    "2026-12-08": "切换会话时保留草稿、技能和引用，优化研究请求定位及示例。",
-    "2026-12-09": "让研究材料就绪后自动同步到项目报告列表。",
-    "2026-12-14": "修复报告目录定位和任务取消反馈，改进草稿恢复、限流提示及回答排版。",
-    "2026-12-15": "调整 ACL Graph 专题的卡片宽度和空栏布局，提交按机制关联研究问题的改动。",
-    "2026-12-16": "在 ACL Graph 专题中逐项关联技术机制、已有工作、研究机会和证据。",
-    "2026-12-25": "为 SuperBioAgent 增加 macOS arm64 构建和下载，验证应用重启后的凭据读取。"
+    "2026-12-06": "整理推理任务的固定测试用例、结果对照和未覆盖场景，标注本轮验证范围。",
+    "2026-12-07": "调整技能选择器和输入框，修复研究确认卡的滚动定位。准备研究工作台演示。",
+    "2026-12-08": "切换会话时保留草稿、技能和引用，优化研究请求定位及示例。验证同名报告的引用能否正确恢复。",
+    "2026-12-09": "让研究材料就绪后自动同步到项目报告列表。提交取消状态核验、限流提示与检索摘录说明的改动。",
+    "2026-12-10": "核对仅返回检索摘录时的完成状态和恢复草稿的时机，复查测试与构建结果。",
+    "2026-12-11": "整理 ACL Graph 专题的阅读反馈，梳理从机制图定位论文、代码和待研究问题的路径。",
+    "2026-12-13": "提交会话回放、报告目录定位与流式排版修复。完成双卡不同预填充放行间隔的对照测试。",
+    "2026-12-14": "修复报告目录定位和任务取消反馈，改进草稿恢复、限流提示及回答排版。复查不同批次的初始速度差异，改用同批次结果比较调度策略。",
+    "2026-12-15": "调整 ACL Graph 专题的卡片宽度和空栏布局，提交按机制关联研究问题的改动。对比不同输入宽度下的合批行为。",
+    "2026-12-16": "在 ACL Graph 专题中逐项关联技术机制、已有工作、研究机会和证据。复核推理任务的正确性和吞吐量，单列性能下降的场景。",
+    "2026-12-17": "适配模型的调度与工作流接口，检查同一轮调度中的请求是否共享计算。",
+    "2026-12-18": "分开调整单卡并发上限和预填充放行间隔，复测混合高负载下的首个词元延迟。",
+    "2026-12-19": "对比单卡推理中前缀复用前后的首个词元延迟。",
+    "2026-12-21": "分段测量输入准备与设备计算耗时，比较并行预取、聚合计算和临时对象回收的影响。",
+    "2026-12-22": "完成结构编码的端到端对照，核对吞吐量、首次响应和尾延迟，整理实验记录。",
+    "2026-12-23": "检查推理入口、模型实现与工作流的依赖，整理需要保留的接口。",
+    "2026-12-24": "整理架构讨论，区分工作流编排、模型执行和性能优化各自负责的工作。",
+    "2026-12-25": "为 SuperBioAgent 增加 macOS arm64 构建和下载，验证应用重启后的凭据读取。",
+    "2026-12-26": "核对桌面应用的构建流程与正式发布附件，复查缓存清理和异常对象释放的修复。",
+    "2026-12-30": "梳理科研工具的人工验收项，明确研究内容、引用和演示文稿排版的检查范围。",
+    "2026-12-31": "从请求时间戳复算推理延迟和吞吐量，复核结构编码实验的计时范围和本月合并记录。"
   },
   "evidence": {
+    "71155810": {
+      "date": "2026-12-09",
+      "title": "fix(workbench): refresh project reports when research materials become readable",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/7115581035e09df857616f54d2c85cd8666e8156"
+    },
     "78315585": {
       "date": "2026-12-14",
       "title": "fix(workbench): 在原版报告内定位目录锚点并验证实际滚动 (#265) (#310)",
@@ -265,7 +438,197 @@
       "date": "2026-12-04",
       "title": "按机制与证据重组 ACL Graph 六题专题剖析",
       "url": "https://github.com/intellistream/auto-research-report-website/commit/2cb66e9fb8acb5d3aad0085e24086da58ec02863"
+    },
+    "09b57454": {
+      "date": "2026-12-16",
+      "title": "fix(aclgraph): 校准六题导读、材料引用与窄屏机制定位 (#285)",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/09b57454770a755ffa7b50ad0240875a19603f2b"
+    },
+    "1a37b3a1": {
+      "date": "2026-12-16",
+      "title": "chore(feedback): 刷新 ACL Graph 六题导读的 Linux 反馈快照",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/1a37b3a1f04fe231e975dc3238184995ee8ba0fa"
+    },
+    "pr-auto-research-report-website-339": {
+      "date": "2026-12-15",
+      "title": "fix(aclgraph): 统一专题剖析页面布局，修复卡片宽度与空栏问题",
+      "url": "https://github.com/intellistream/auto-research-report-website/pull/339"
+    },
+    "6817644f": {
+      "date": "2026-12-15",
+      "title": "chore(feedback): 同步官方 Linux 快照索引和发布记录",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/6817644fd12ad17920fed1c30173645803ae760a"
+    },
+    "13ed4e24": {
+      "date": "2026-12-15",
+      "title": "feat(aclgraph): 按机制关系展示工作对照与研究机会的证据",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/13ed4e2427220847823c3fa1dee91dd57bb1ab45"
+    },
+    "b68ffb42": {
+      "date": "2026-12-15",
+      "title": "chore(feedback): 同步 ACL Graph 六题的 Linux 公开页面快照",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/b68ffb42e101326d9985261937a79f76416c377b"
+    },
+    "pr-auto-research-report-website-311": {
+      "date": "2026-12-13",
+      "title": "工作台：统一普通回答、流式输出和中断草稿的 Markdown 排版",
+      "url": "https://github.com/intellistream/auto-research-report-website/pull/311"
+    },
+    "pr-auto-research-report-website-310": {
+      "date": "2026-12-13",
+      "title": "工作台：修复「查看原版」目录点击后仍停在原位的问题",
+      "url": "https://github.com/intellistream/auto-research-report-website/pull/310"
+    },
+    "pr-auto-research-report-website-309": {
+      "date": "2026-12-13",
+      "title": "工作台：切回会话时保留来源有效的提问与未完成草稿",
+      "url": "https://github.com/intellistream/auto-research-report-website/pull/309"
+    },
+    "fb5ec16b": {
+      "date": "2026-12-13",
+      "title": "fix(workbench): 统一渲染流式回答、未完成草稿和历史消息的 Markdown (#277)",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/fb5ec16b4d0c46fb19314087c8add107fbe1113b"
+    },
+    "07daa4f2": {
+      "date": "2026-12-13",
+      "title": "fix(workbench): 在原版报告内定位目录锚点并验证实际滚动 (#265)",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/07daa4f28768feae7be76ec196256362a017ea53"
+    },
+    "e19d11c8": {
+      "date": "2026-12-13",
+      "title": "fix(workbench): 回放窗口过期后仍展示可用的提问与草稿 (#271)",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/e19d11c852bd1202bc858233d9b1e9f3e350fabd"
+    },
+    "d05887e3": {
+      "date": "2026-12-10",
+      "title": "Expect retrieval-only completion before restoring the parked conversation draft",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/d05887e36786732491695189674e43957aa08f05"
+    },
+    "pr-auto-research-report-website-252": {
+      "date": "2026-12-09",
+      "title": "研究查询：区分综合回答与检索摘录，重开会话后保留降级说明",
+      "url": "https://github.com/intellistream/auto-research-report-website/pull/252"
+    },
+    "pr-auto-research-report-website-251": {
+      "date": "2026-12-09",
+      "title": "研究查询：取消回执丢失后自动核实原任务状态",
+      "url": "https://github.com/intellistream/auto-research-report-website/pull/251"
+    },
+    "pr-auto-research-report-website-253": {
+      "date": "2026-12-09",
+      "title": "普通问答区分并发、每日额度和回答流频控（#241 第 3 项）",
+      "url": "https://github.com/intellistream/auto-research-report-website/pull/253"
+    },
+    "pr-auto-research-report-website-258": {
+      "date": "2026-12-09",
+      "title": "研究工作台：深研材料就绪后自动同步项目报告列表",
+      "url": "https://github.com/intellistream/auto-research-report-website/pull/258"
+    },
+    "c8ff397c": {
+      "date": "2026-12-09",
+      "title": "fix(agent): 保留回答降级类型并在重开会话后显示检索材料说明",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/c8ff397cdf2e8a4e100c6b916688b15f7c0bb9ca"
+    },
+    "9312404c": {
+      "date": "2026-12-09",
+      "title": "fix(agent): 取消回执不确定时自动核实原任务状态",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/9312404c141317d181572fd7d75b28b04aeb071d"
+    },
+    "6c075121": {
+      "date": "2026-12-09",
+      "title": "fix(agent): distinguish admission limits from stream throttling",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/6c075121e559a0c42ee04d4ba33b69eaeeda898e"
+    },
+    "pr-auto-research-report-website-224": {
+      "date": "2026-12-08",
+      "title": "研究查询：切换对话后保留草稿文字、Skill 和引用",
+      "url": "https://github.com/intellistream/auto-research-report-website/pull/224"
+    },
+    "pr-auto-research-report-website-226": {
+      "date": "2026-12-08",
+      "title": "研究查询：按项目和可引用报告调整首页快捷示例",
+      "url": "https://github.com/intellistream/auto-research-report-website/pull/226"
+    },
+    "pr-auto-research-report-website-225": {
+      "date": "2026-12-08",
+      "title": "研究查询：让新请求和研究确认卡进入对话可视区",
+      "url": "https://github.com/intellistream/auto-research-report-website/pull/225"
+    },
+    "0799ef5e": {
+      "date": "2026-12-08",
+      "title": "fix(workbench): 按对话保留草稿的文字、技能和引用",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/0799ef5e305151c6b9d901cbdf5d824611de3794"
+    },
+    "55ff9f9e": {
+      "date": "2026-12-08",
+      "title": "Keep parked conversation drafts with their session on successful project moves",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/55ff9f9ecfe6662ba3cea4575be932ff892ae5b9"
+    },
+    "bf6efc9e": {
+      "date": "2026-12-08",
+      "title": "Exercise logout with an independent session and wait for the private UI being cleared",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/bf6efc9ef811b4057c12e592936a9055ac2a79f5"
+    },
+    "62e5e9b4": {
+      "date": "2026-12-08",
+      "title": "fix(workbench): 按项目可引用报告调整首页示例",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/62e5e9b4339eb09331ca1d44fa07f059e04ab845"
+    },
+    "eac09665": {
+      "date": "2026-12-08",
+      "title": "fix(workbench): 定位新请求和研究确认卡并保留阅读位置",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/eac09665ba73749ef2a5c1c4b5b99c6cca4753d7"
+    },
+    "pr-auto-research-report-website-192": {
+      "date": "2026-12-07",
+      "title": "feat(workbench): 技能标签下沉到底部工具栏并补齐选择器交互",
+      "url": "https://github.com/intellistream/auto-research-report-website/pull/192"
+    },
+    "pr-auto-research-report-website-193": {
+      "date": "2026-12-07",
+      "title": "fix(workbench): 深度研究确认卡出现时滚入视口",
+      "url": "https://github.com/intellistream/auto-research-report-website/pull/193"
+    },
+    "pr-auto-research-report-website-188": {
+      "date": "2026-12-07",
+      "title": "fix(workbench): 选择 Skill 后保持输入框全宽并回缩高度",
+      "url": "https://github.com/intellistream/auto-research-report-website/pull/188"
+    },
+    "a0a66a28": {
+      "date": "2026-12-07",
+      "title": "feat(workbench): 技能标签下沉到底部工具栏并补齐选择器交互",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/a0a66a282f3603bdcfe21bb508ebdf9bffa8bf1f"
+    },
+    "a4c54d5d": {
+      "date": "2026-12-07",
+      "title": "fix(workbench): 发送时去掉未选中的 @ 筛选词",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/a4c54d5d2e3fd3b80a0847d0a7de8d2bfa4ab178"
+    },
+    "e6a1eacd": {
+      "date": "2026-12-07",
+      "title": "fix(workbench): 收紧选择器关闭、IME 与引用卡边界",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/e6a1eacdb0610fc160966f3caeed97d14a49d1bd"
+    },
+    "79573d96": {
+      "date": "2026-12-07",
+      "title": "fix(workbench): 发送按草稿原样发出，textarea 补齐 IME 229 保护",
+      "url": "https://github.com/intellistream/auto-research-report-website/commit/79573d96930e1a83454a5c51f5f5b3c6fb059501"
+    },
+    "pr-auto-research-report-website-161": {
+      "date": "2026-12-04",
+      "title": "ACL Graph 专题剖析：以机制图和证据串起六个问题",
+      "url": "https://github.com/intellistream/auto-research-report-website/pull/161"
+    },
+    "pr-auto-research-report-website-147": {
+      "date": "2026-12-03",
+      "title": "改善 ACL Graph 导引的章节分组与时间线开关",
+      "url": "https://github.com/intellistream/auto-research-report-website/pull/147"
+    },
+    "pr-auto-research-report-website-149": {
+      "date": "2026-12-03",
+      "title": "试做 ACL Graph 专题剖析的逐题导航与材料搜索",
+      "url": "https://github.com/intellistream/auto-research-report-website/pull/149"
     }
   },
-  "updatedAt": "2026-12-27T15:12:32.867Z"
+  "updatedAt": "2026-12-31T07:15:48.717Z"
 }
