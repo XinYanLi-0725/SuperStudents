@@ -1,5 +1,9 @@
 {
   "login": "Remygred",
   "id": 153624059,
-  "resume": null
+  "resume": {
+    "repo": "Remygred/my-resume",
+    "url": "https://remygred.github.io/my-resume/",
+    "pushedAt": "2026-12-31T08:15:10.000Z"
+  }
 }
